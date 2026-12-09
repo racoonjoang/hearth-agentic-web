@@ -106,6 +106,9 @@ origins.
 
    Then open the desk and press *Ask Onnuri Pharmacy first*: the consent card should name the
    pharmacy's `*.netlify.app` origin, and the answer should arrive with the network hash.
+   All three do this on the live site; the first press on a host that has not been opened since
+   its deploy can hit the bridge handshake's 10-second limit while the CDN warms the frame, and
+   *Ask again* then answers (observed once, on the clinic, at 06:23 KST on 10 December 2026).
 
 5. **Commit the result** on this branch, then merge into `main` only after `verify-live.py`
    passes against the new origins.
