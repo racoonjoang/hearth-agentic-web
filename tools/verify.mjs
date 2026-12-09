@@ -79,6 +79,12 @@ try {
 
   check("the page titles the day", (await page.textContent("h1")).replace(/\s+/g, " ").includes("41 care alerts"), await page.textContent("h1"));
   check("three cards render", (await page.locator(".card").count()) === 3, `${await page.locator(".card").count()} cards`);
+  const demoDay = (await page.textContent(".demo-day")).replace(/\s+/g, " ").trim();
+  check(
+    "the fixed demo day is printed in the header",
+    demoDay === "Demo day: 2026-12-09 (fixed)" && (await page.locator(".demo-day").isVisible()),
+    demoDay
+  );
   const beforeNum = (await page.textContent("#ba-before-num")).trim();
   const afterNum = (await page.textContent("#ba-after-num")).trim();
   const cells = await page.locator("#ba-track span").count();

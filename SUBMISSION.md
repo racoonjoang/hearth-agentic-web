@@ -18,7 +18,9 @@ prototype built on invented records, not a HIPAA-, GDPR-, ISO 27001- or PIPA-aud
 
 Hearth is an open agentic website for one family caring for one person across four
 institutions: a geriatric day-clinic, a medication-review pharmacy, a long-term care insurer and
-a visiting care agency. The hospital, the pharmacy and the insurer each publish their own agent
+a visiting care agency. The user is one **family caregiver** — an adult child coordinating her
+parent's care around her own work, not a clinician and not a hospital case manager. The hospital,
+the pharmacy and the insurer each publish their own agent
 network; Hearth reads them over the open web, compresses the day into at most three decision
 cards, and puts the four facts a caregiver actually needs on every card: who is asking, what it
 costs now and what is at stake, what happens if it is skipped, and whether it can be undone.
@@ -85,7 +87,7 @@ reads the same log 41 ways, one clock reading per alert's arrival time. At every
 alerts are accounted for exactly once (3 cards + 38 explained folds); every high-safety alert is
 card 1 or a repeat folded into it — **164 checks, 0 safety alerts missed**; the budget never
 exceeds three non-safety cards and safety never spends it; and the compiled day is byte-identical
-even with a model key saved. **20/20 unit tests, 33/33 browser checks, `build_network.mjs
+even with a model key saved. **20/20 unit tests, 34/34 browser checks, `build_network.mjs
 --check` OK on all four networks.**
 
 Trust boundary: a consent card names the destination origin, the purpose, the exact request and
@@ -108,6 +110,11 @@ safety card named outside the budget. Beneath them, one cell per alert: 41 cells
 colours, 38 in grey. The compression is a shape before it is a sentence, and every number in it
 is read from the same compiled day as the cards, so the two can never disagree.
 
+**The day is printed, not implied.** Every page of the demo carries `Demo day: 2026-12-09
+(fixed)` in its header, next to the clock line that says the same thing in words. A judge who
+opens the site in January reads the day the video and the screenshots show, and does not have to
+guess which day the amounts and deadlines belong to.
+
 **1 ritual: the desk asks for three, once a day.** Not a dashboard, not a chat log — a page you
 close. Each card carries the same four headings in the same order, so the second card is read
 faster than the first. Cards are ordered by a score printed on the card itself, and a safety card
@@ -126,17 +133,36 @@ to the institution side.)
 
 ### Potential Impact
 
-**1.24 million people** were recognised under Korea's long-term care insurance at the end of
-2025 — 1,235,045, up 6.0% in a year — and benefits paid reached **17.68 trillion won**, up 9.3%
-(1,207,651 people actually used a benefit, 1.54 million won per person per month). The
-coordination of that care falls on one adult child per family: hospital, pharmacy, care agency
-and insurer each with their own rules, forms and deadlines, arriving as messages and phone calls.
-What is lost is not information — it is the family's attention, plus claims that lapse because
-nobody answered in time.
+**The setting, in three lines.** Long-term care in Korea is a public social-insurance scheme,
+**Long-Term Care Insurance (LTCI, 노인장기요양보험)**, run by the National Health Insurance Service
+(NHIS). A person who needs help with daily living for six months or more applies to an NHIS
+centre, is visited and graded 1–5 (plus a cognitive-support grade for dementia), and the grade
+fixes what the scheme pays for — home visits, day care, a nursing home, equipment — with the
+family paying 15% of home care and 20% of facility care. A day-clinic visit allowance, a
+medication review and a benefit claim, the three things on the demo's cards, are ordinary parts
+of that routine, each billed and notified in that institution's own format.
+
+**Scale, stated as scale.** At the end of 2025 the scheme recognised **1,235,045 people** (up
+6.0% in a year) and paid **17.68 trillion won** in benefits, up 9.3% — 1,207,651 people used a
+benefit, 1.54 million won per person per month. At the Bank of Korea's rate of **₩1,320 per
+US$1 on 9 December 2026**, that is about **US$13.4 billion** a year and **US$1,170** per person
+per month: the size of the problem, not a result of this prototype. The **41 → 3** on the first
+screen is one **synthetic demo day**, invented records through the real engine. The two numbers
+answer different questions and are never added together.
+
+The coordination of that care falls on one adult child per family: hospital, pharmacy, care
+agency and insurer each with their own rules, forms and deadlines, arriving as messages and phone
+calls. What is lost is not information — it is the family's attention, plus claims that lapse
+because nobody answered in time.
 
 Hearth measures the change in the units the caregiver feels: **41 alerts → 3 decisions a day**,
 one four-part card built to be read in under a minute where five separate calls used to be, and
-a claim deadline surfaced before it expires instead of being discovered after.
+a claim deadline surfaced before it expires instead of being discovered after. In a pilot the
+numbers to watch would be **time from alert to decision**, **claim deadlines met and missed**,
+**duplicate calls to institutions per week**, and whether the caregiver can say what happens if
+she skips a card — none of which this prototype measures; it shows the mechanism that would let
+them be measured.
+
 The same shape generalises to any family coordinating several institutions on one person's
 behalf — disability services, rehabilitation, hospice — without changing the engine.
 
@@ -191,7 +217,9 @@ call log.
 - Live: https://racoonjoang.github.io/hearth-agentic-web/
 - Repository: https://github.com/racoonjoang/hearth-agentic-web
 - Network and conformance page for reviewers: https://racoonjoang.github.io/hearth-agentic-web/network.html
-- Video: `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles)
+- Video: `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles, the author's own voice) —
+  the first screen in it is the current one, with the 41 → 3 strip, the reviewer's path and the
+  demo-day badge
 - Discovery log: `tools/discovery-log.txt` (regenerate with `node tools/discovery-log.mjs`)
 - Screenshots: `tools/screens/` — the six files listed above
 

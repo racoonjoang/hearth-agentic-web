@@ -27,13 +27,43 @@ All data is **synthetic**. No real person, hospital, pharmacy, insurer, claim or
 involved, and no regulatory certification is claimed: this is a prototype on invented records,
 not a HIPAA-, GDPR- or ISO-audited system.
 
+**Demo day: 2026-12-09 (fixed).** The desk reads that one day, and every page says so in its
+header, so a reviewer who opens this in January reads exactly the day the video and the
+screenshots show.
+
+### Who is holding the desk
+
+The desk belongs to one **family caregiver** — the adult child of the 82-year-old receiving
+care, coordinating a hospital, a pharmacy, an insurer and a care agency on top of her own work.
+Not a clinician and not a hospital's case manager: the one clinical judgment in the demo is the
+pharmacist's, and the page only carries her flag and asks permission for her to proceed.
+
+### The Korean setting, in three lines
+
+Long-term care in Korea is a public social-insurance scheme, **Long-Term Care Insurance (LTCI,
+노인장기요양보험)**, run by the National Health Insurance Service (NHIS). A person who needs help
+with daily living for six months or more applies to an NHIS centre, is visited and graded (1–5,
+plus a cognitive-support grade for dementia), and the grade fixes what the scheme covers — home
+visits, day care, a nursing home, equipment — with the family paying 15% of home care and 20% of
+facility care. A day-clinic visit allowance, a medication review and a benefit claim are ordinary
+parts of that routine, and each institution notifies and asks in its own format.
+
+### Amounts, and the dollars beside them
+
+Every amount in the demo is in **won (KRW)**: the two remaining day-clinic visits are **₩84,000**
+each, the claim at stake is **₩985,000**, and the escort the ward would book is **₩45,000**. At
+the Bank of Korea's rate of **₩1,320 to US$1 on 9 December 2026** those are about **$64**, **$746**
+and **$34**. The rate is a snapshot of one day; the won amounts are the real ones.
+
 ---
 
 ## Live demo
 
 - **Live, keyless: https://racoonjoang.github.io/hearth-agentic-web/**
 - **Demo video:** `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles) —
-  voice-over by the author, no AI voice, no music.
+  voice-over by the author, no AI voice, no music. Its opening twelve seconds are the current
+  first screen (the badge, the 41 → 3 strip, the reviewer's path); the narration is the original
+  recording, unchanged.
 
 Hosted, the four sites are subpaths of one origin, so the live page runs the same keyless flow
 with the peers same-origin. For the two-origin behaviour (a real consent card naming another
@@ -277,7 +307,7 @@ Results at the time of writing:
 
 - `tools/build.sh` — **OK** for all four networks (no warnings, no stale files, bridges written).
 - `node --test` — **20/20 pass**.
-- `tools/verify.mjs` — **33/33 pass**, no console error and no page error on any of the five
+- `tools/verify.mjs` — **34/34 pass**, no console error and no page error on any of the five
   pages; screenshots in `tools/screens/`.
 
 ### Deterministic rules, proved without a model
@@ -362,7 +392,8 @@ or Cloudflare Pages, use the header snippet in the skill's `references/bundle_an
 - **One model job.** The model may rewrite one paragraph. Ranking, amounts, deadlines, budget
   and permission are code.
 - **Frozen clock.** The desk reads the day at **9 December 2026, 15:20 KST** so the demo says the
-  same thing whenever a reviewer opens it. `desk/app-clock.js` is the only place to change.
+  same thing whenever a reviewer opens it; the header badge `Demo day: 2026-12-09 (fixed)` states
+  it on every page. `desk/app-clock.js` is the only place to change.
 - **Synthetic data.** The 41 alerts, the person, the institutions and the amounts are invented,
   and the private record exists only in this page's storage. The allow rules that filter it run
   in the page, not in a server, because there is no server here.
@@ -370,6 +401,11 @@ or Cloudflare Pages, use the header snippet in the skill's `references/bundle_an
   regulation (HIPAA, GDPR, ISO 27001, SOC 2, or Korea's PIPA). The privacy properties described
   above are what the code does with invented records, not a legal claim.
 - **One day, one household.** The engine is not tuned against a corpus of real caregiver logs.
+- **Two kinds of number, never mixed.** National figures such as Korea's 1,235,045 LTCI recipients
+  describe the size of the scheme; `41 → 3` is one synthetic demo day computed from invented
+  records. Nothing here measures a real caregiver's week yet — a pilot would measure time from
+  alert to decision, claim deadlines met or missed, duplicate calls per week, and whether the
+  caregiver can say what happens if she skips a card.
 - **`?peers=` is a demo switch.** On the hosted subpath layout, peers are same-origin; the
   switch reproduces the multi-origin reality locally.
 

@@ -119,6 +119,20 @@ code { font: 0.85em/1.4 var(--mono); background: var(--paper-2); padding: 0.1em 
   text-align: right;
 }
 
+/* The fixed demo day. It sits in the masthead of every page so that the date a reviewer is
+   looking at never has to be inferred from the clock line. */
+.demo-day {
+  margin: 0 0 0 0.6rem;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--ember-soft);
+  color: var(--ink);
+  font: 600 0.76rem/1.35 var(--mono);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
 /* ---------- lede ---------- */
 
 .lede { padding: 2.6rem 0 1.4rem; }
