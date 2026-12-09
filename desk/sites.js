@@ -1,0 +1,14 @@
+// Where each peer site lives, written by tools/set-origins.mjs.
+//
+// "" means the peer is a folder on this page's own origin: the hosted subpath layout
+// (racoonjoang.github.io/hearth-agentic-web/clinic/) that the repository ships, where the
+// browser treats all four sites as one origin.
+//
+// A full origin with a trailing slash means that institution is served from its own host, so
+// the manifest fetch, the framed bridge and the caller check run across a real origin
+// boundary. Run `node tools/set-origins.mjs --help` for the layouts this tool writes.
+export const PEER_ORIGINS = {
+  clinic: "",
+  pharmacy: "",
+  insurer: "",
+};

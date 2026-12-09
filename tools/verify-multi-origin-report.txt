@@ -1,0 +1,18 @@
+16/16 multi-origin checks passed
+
+PASS  desk answers on 127.0.0.1:8080 — HTTP 200
+PASS  clinic answers on 127.0.0.1:8081 — HTTP 200
+PASS  pharmacy answers on 127.0.0.1:8082 — HTTP 200
+PASS  insurer answers on 127.0.0.1:8083 — HTTP 200
+PASS  the desk runs on its own origin — http://127.0.0.1:8080/?probe=1
+PASS  three cards render with no peers on the desk's origin
+PASS  each peer's manifest is readable across the origin boundary (CORS) — {"clinic":"200 Hanbit Care Hospital","pharmacy":"200 Onnuri Pharmacy","insurer":"200 Saevit Long-term Care"}
+PASS  the consent card for pharmacy_desk names its own origin 127.0.0.1:8082 —  Hearth will contact another site Ask Onnuri Pharmacy? SiteOnnuri Pharmacy Originhttp://127.0.0.1:8082 What forCheck the pharmacist's review
+PASS  pharmacy_desk answered through its own bridge on 127.0.0.1:8082
+PASS  the consent card for insurer_desk names its own origin 127.0.0.1:8083 —  Hearth will contact another site Ask Saevit LTC? SiteSaevit Long-term Care Insurance Originhttp://127.0.0.1:8083 What forCheck the remainin
+PASS  insurer_desk answered through its own bridge on 127.0.0.1:8083
+PASS  the consent card for clinic_desk names its own origin 127.0.0.1:8081 —  Hearth will contact another site Ask Hanbit Clinic? SiteHanbit Care Hospital Originhttp://127.0.0.1:8081 What forCheck that the 12 December
+PASS  clinic_desk answered through its own bridge on 127.0.0.1:8081
+PASS  the clinic page reaches the desk on the desk's own origin —  The family's desk answered Escort confirmedNot yet Cards open3 of 3 As of9 Dec 2026, 15:20 KST Public card states only.
+PASS  no error recorded on the desk page
+PASS  no console error or page error anywhere

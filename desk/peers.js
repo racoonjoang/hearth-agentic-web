@@ -12,6 +12,7 @@
 // request leaves with only the fields an allow rule names (desk/sly.js).
 
 import { SOURCES } from "./data.js";
+import { PEER_ORIGINS } from "./sites.js";
 import { project } from "./sly.js";
 import { digest } from "./receipts.js";
 import { ActionBridgeClient } from "../runtime/action-transport.js";
@@ -35,23 +36,48 @@ export const PEER_CALLS = {
   },
 };
 
-function peerHostOverride() {
+/**
+ * `?peers=` names a host for the peers, in one of two forms:
+ *
+ *   ?peers=127.0.0.1:8081                                  one host, each peer in its folder
+ *   ?peers=clinic=127.0.0.1:8081,pharmacy=127.0.0.1:8082    one host per peer
+ *
+ * A bare host keeps the peer's folder path (the two-port demo); an absolute origin replaces
+ * the base entirely, which is what a real per-site deployment looks like.
+ */
+function peerHostOverride(peerId) {
   try {
-    const value = new URLSearchParams(location.search).get("peers");
-    return value && /^[a-z0-9.:\[\]-]+$/i.test(value) ? value : null;
+    const raw = new URLSearchParams(location.search).get("peers");
+    if (!raw) return null;
+    for (const part of raw.split(",")) {
+      const [name, value] = part.includes("=") ? part.split("=", 2) : ["*", part];
+      if (name.trim() !== "*" && name.trim() !== peerId) continue;
+      const host = (value || "").trim();
+      if (!/^(https?:\/\/)?[a-z0-9.:\[\]-]+$/i.test(host)) return null;
+      return host;
+    }
+    return null;
   } catch {
     return null;
   }
 }
 
-/** The peer's folder, with the ?peers= host swap used by the local cross-origin demo. */
+/** The peer's base: its own origin when one is configured, else its folder on this origin. */
 function siteBase(peerId) {
   const source = SOURCES[peerId];
   if (!source || !source.site) throw new Error(`No site is published for ${peerId}.`);
-  const url = new URL(source.site, document.baseURI);
-  const host = peerHostOverride();
-  if (host) url.host = host;
-  return url;
+  const override = peerHostOverride(peerId);
+  if (override) {
+    if (/^https?:\/\//i.test(override)) {
+      return new URL(override.endsWith("/") ? override : `${override}/`);
+    }
+    const url = new URL(source.site, document.baseURI);
+    url.host = override;
+    return url;
+  }
+  const own = PEER_ORIGINS[peerId];
+  if (own) return new URL(own.endsWith("/") ? own : `${own}/`);
+  return new URL(source.site, document.baseURI);
 }
 
 function networkName(peerId) {

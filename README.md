@@ -282,6 +282,16 @@ boundary, not a deployment's: with a real institution, the same projection belon
 institution's side, and the peak value in this repository is that the rules are one named table
 (`desk/sly.js`) rather than scattered `if`s.
 
+### One origin per institution (branch `multi-origin`)
+
+GitHub Pages can only give the four sites one origin. The branch `multi-origin` adds the
+configuration for a real per-site deployment — each institution on its own host, with the
+desk's consent card naming that host — and `tools/set-origins.mjs` writes it everywhere it is
+needed (the page config, each `.hocon` peer URL, each manifest's `allowed_peers`).
+`tools/verify-multi-origin.mjs` runs four servers on four ports, which a browser treats as four
+origins, and checks 16 things across those boundaries, including the clinic's backwards link.
+[`MULTI-ORIGIN.md`](MULTI-ORIGIN.md) has the commands and the exact deploy steps.
+
 ### Private context (sly_data)
 
 Deny by default, and the rules are per destination network, not per page. Only three fields

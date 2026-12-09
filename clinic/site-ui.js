@@ -1,6 +1,7 @@
 // The clinic page's figures, and its incoming link to the family's desk.
 
 import { SLOT, TIMELINE } from "./site-data.js";
+import { HEARTH_ORIGIN } from "./hearth-origin.js";
 import { ActionBridgeClient } from "./runtime/action-transport.js";
 
 const won = (amount) => "₩" + Number(amount).toLocaleString("en-US");
@@ -31,11 +32,16 @@ export function render() {
     .join("");
 }
 
-/** Where the family's desk lives: this origin, unless ?hearth= names another. */
+/** Where the family's desk lives: its own origin if configured, else this origin, unless
+ *  ?hearth= names another. */
 function hearthBridgeUrl() {
   const override = new URLSearchParams(location.search).get("hearth");
   if (override && /^https?:\/\/[a-z0-9.:[\]-]+/i.test(override)) {
     return new URL("/bridge/action-bridge.html", override).href;
+  }
+  if (HEARTH_ORIGIN) {
+    const origin = HEARTH_ORIGIN.endsWith("/") ? HEARTH_ORIGIN : `${HEARTH_ORIGIN}/`;
+    return new URL("bridge/action-bridge.html", origin).href;
   }
   return new URL("../bridge/action-bridge.html", location.href).href;
 }

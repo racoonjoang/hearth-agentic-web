@@ -4,3 +4,6 @@ node_modules/
 
 # the narrated demo video is delivered separately (not in the repository)
 hearth-demo-final.mp4
+
+# per-site staging written by tools/set-origins.mjs --stage
+dist/
