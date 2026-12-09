@@ -15,14 +15,17 @@ makes every card answer four questions before anyone clicks:
 | **If skipped** | what happens, and what it costs, if nobody answers |
 | **Reversible?** | yes or no, and for how long |
 
-A safety alert **bypasses the budget of three** and takes card 1. Everything else is folded —
-38 of the 41 today — and every folded alert stays visible with the rule that folded it.
+A safety alert **bypasses the budget of three** (and the week-ahead fold) and takes card 1.
+Everything else is folded — 38 of the 41 today — and every folded alert stays visible with the
+rule that folded it.
 
 **There is no medical advice anywhere in it.** The pharmacist's flag stays the pharmacist's;
 the card asks permission for *her* to proceed, not for a treatment. The desk's amounts,
 deadlines, ranking and budget are computed by plain code, never by a model.
 
-All data is synthetic. No real person, hospital, pharmacy, insurer or claim is involved.
+All data is **synthetic**. No real person, hospital, pharmacy, insurer, claim or record is
+involved, and no regulatory certification is claimed: this is a prototype on invented records,
+not a HIPAA-, GDPR- or ISO-audited system.
 
 ---
 
@@ -35,6 +38,15 @@ All data is synthetic. No real person, hospital, pharmacy, insurer or claim is i
 Hosted, the four sites are subpaths of one origin, so the live page runs the same keyless flow
 with the peers same-origin. For the two-origin behaviour (a real consent card naming another
 origin, CORS headers and a cross-origin bridge), run it locally as below.
+
+### The first screen is the comparison
+
+Under the headline, one strip sets the two days side by side: **yesterday, 41 alerts** on the
+left with the senders that produced them (Hanbit Clinic 12 · Onnuri Pharmacy 9 · Saevit LTC 9 ·
+Mirae Care 11), **today, 3 decisions** on the right with the safety card named outside the
+budget. Below them, one cell per alert — 41 cells, the first three in their lane colours and
+the other 38 in paper grey — so the compression is a shape, not a claim. Every number in it is
+read from `compileDay()`, so the strip and the cards can never disagree.
 
 ---
 
@@ -106,51 +118,191 @@ bridge/                    action bridge the build writes + the read Hearth shar
 runtime/                   the agentify-website browser runtime, unchanged (Apache-2.0)
 clinic/ pharmacy/ insurer/ the three peer sites: page, actions, bridge read, network
 tests/                     node --test over the parts that decide things
-tools/                     serve, build, set-origin, verify (Playwright)
+tools/                     serve, build, set-origin, verify (Playwright), discovery-log
 ```
 
 Each peer site is a complete agentic website on its own: `agent-manifest.json`, a resolved
 network, a bridge that shares exactly one read, `site-actions.js`, `site.js`, `runtime/`,
 `links.json`, `agent-mcp.json` and `.well-known/nsdeploy*.json`.
 
-## How a peer call actually works
+## Open web: four origins that find each other
 
-1. The visitor approves a card that names the institution, its **origin**, the purpose and the
-   exact request text, plus the exact JSON body that will be sent.
+### What discovery looks like
+
+Each of the four sites is an ordinary static folder that publishes the same four artifacts, and
+the only thing one site needs to know about another is its URL:
+
+```mermaid
+flowchart LR
+  subgraph desk[hearth_desk · the family's desk]
+    D["index.html<br/>desk/engine.js → 3 cards"]
+  end
+  subgraph clinic[clinic_desk · Hanbit Care Hospital]
+    C[".well-known/nsdeploy.json<br/>agent-manifest.json<br/>clinic_desk.network.json<br/>bridge/action-bridge.html"]
+  end
+  subgraph pharmacy[pharmacy_desk · Onnuri Pharmacy]
+    P[".well-known/nsdeploy.json<br/>agent-manifest.json<br/>pharmacy_desk.network.json<br/>bridge/action-bridge.html"]
+  end
+  subgraph insurer[insurer_desk · Saevit Long-term Care]
+    I[".well-known/nsdeploy.json<br/>agent-manifest.json<br/>insurer_desk.network.json<br/>bridge/action-bridge.html"]
+  end
+  D -- "1 GET agent-manifest.json" --> P
+  D -- "2 GET pharmacy_desk.network.json, hash it" --> P
+  D -- "3 frame bridge/action-bridge.html" --> P
+  P -- "4 answer, as data" --> D
+  D -- "same three steps" --> C
+  D -- "same three steps" --> I
+  C -- "5 the other direction: get_desk_summary" --> D
+```
+
+A caller needs no registry and no key: it reads `agent-manifest.json`, matches the network name
+exactly, fetches the definition named there, checks that the manifest's front agent exists in
+it, and hashes what it read. The link also runs backwards — the ward's page calls
+`get_desk_summary` on the family's desk.
+
+### Where this meets the open profile
+
+The [Worldwide Agentic Web MVP 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
+asks for three things that are the same thing seen from three sides: a **common multi-agent
+representation** (`<network>.network.json`, a Neuro-SAN-style front agent plus its tools), a
+**publication** an ordinary static host can serve (`agent-manifest.json`, `links.json`,
+`agent-mcp.json`, `.well-known/nsdeploy*.json`, all with CORS), and a **trust boundary** that
+the callee enforces (`callerOrigins`, schema validation, and a read that cannot write). Hearth
+uses that profile without extending it: the four origins discover each other by fetching
+published files over plain HTTP, and the multi-origin part is the part that makes the profile
+worth having — the same network can be read by a browser runtime, by another site's caller, or
+by an MCP facade, and none of them needs the others to share a server.
+
+### The discovery, from a real run
+
+`node tools/discovery-log.mjs` starts the desk on one origin and the three peers on another,
+reads the four origins the way a stranger would, asks the pharmacy through its bridge, and
+writes what it saw to `tools/discovery-log.txt`. This is that output, trimmed:
+
+```text
+origin        .well-known  manifest  CORS  network        front agent    tools  definition sha256
+hearth (desk) 200          200       *     hearth_desk    hearth_desk    1      9c8406305ee7…
+clinic        200          200       *     clinic_desk    clinic_desk    1      0b91b2ac9a54…
+pharmacy      200          200       *     pharmacy_desk  pharmacy_desk  1      2e34274971f7…
+insurer       200          200       *     insurer_desk   insurer_desk   1      3ee159e904fa…
+```
+
+Every one of those rows is a `GET` on a public path from a different origin, answered with
+`Access-Control-Allow-Origin: *` — the desk and the caller share no code, no cookie and no
+server.
+
+### The call, as it actually went
+
+```text
+GET http://127.0.0.1:8181/pharmacy/agent-manifest.json         → 200 · application/json · CORS *
+GET http://127.0.0.1:8181/pharmacy/pharmacy_desk.network.json  → 200 · application/json · CORS *
+GET http://127.0.0.1:8181/pharmacy/bridge/action-bridge.html   → 200 · text/html  (framed on the peer)
+     the bridge then loads its own runtime modules from its own origin, never from the desk
+
+request  Family approval for the pharmacist's substitution review on prescription RX-88213.
+         The patient needs a walker and carries a penicillin allergy. …
+body     {"needs_escort":true,"allergy_flags":["penicillin"],
+          "mobility":"Walker; about 15 m without a rest","prescription":"RX-88213"}
+withheld diagnosis_code, diagnosis_text, resident_registration_number, medication_list,
+         home_address, phone, insurance_member_id
+answered pharmacy_desk on http://127.0.0.1:8181
+network  sha256 2e34274971f7…cba4ff      answer sha256 1d484001dd47…8d32ca
+         round trip 293 ms from the click to the rendered answer, consent card included
+```
+
+The four steps in code:
+
+1. The visitor approves a card that names the institution, its **origin**, the purpose, the
+   exact request text, and the exact JSON body that will be sent.
 2. The desk fetches the peer's `agent-manifest.json`, finds the entry whose name matches the
    network exactly, fetches the network definition, validates the front agent, and hashes the
    definition (that hash is shown with the answer).
-3. The desk loads the peer's `bridge/action-bridge.html` in a hidden frame. The peer checks the
-   caller's origin against the origins it shares that read with, validates the arguments
-   against the action's schema, and executes **on its own origin**.
+3. The desk loads the peer's `bridge/action-bridge.html` in a hidden frame and connects to it
+   over a `MessageChannel`. The peer's own code checks the caller's origin against the origins
+   it shares that read with, validates the arguments against the action's schema, and executes
+   **on its own origin**.
 4. The answer returns as data; the desk hashes it, shows it, and logs the whole exchange.
 
 No model is involved in any of this, so the demo works with no key. With a key, the chat can
 additionally run a peer *network* (the runtime's partner tools), with the runtime's own consent
 card naming the site.
 
+### Origin boundaries, not one server pretending to be four
+
+The four sites share a repository, not a process. Each has its own network, its own bridge and
+its own allow rules; none of them runs inside another's page, and no request carries a session
+between them. On GitHub Pages they are four folders under one host, which is a hosting
+convenience, so the honest multi-origin version is the default local mode:
+
+```sh
+node tools/set-origin.mjs --local
+node tools/serve.mjs --port 8080    # the desk
+node tools/serve.mjs --port 8081    # the peers, a different origin
+# http://127.0.0.1:8080/?peers=127.0.0.1:8081
+```
+
+In that mode the browser itself enforces the boundary: the manifest fetch is cross-origin and
+fails without CORS, the bridge frame is a different origin, and `callerOrigins` is checked by
+the callee. The log above came from that mode. The same check runs on the hosted subpath layout
+too (`tools/verify.mjs` exercises both), and both paths go through the same code.
+
 ### Private context (sly_data)
 
-Deny by default. Only three fields pass to a peer or a model — `needs_escort`, `allergy_flags`,
-`mobility` — and the desk shows the rest by name: `diagnosis_code`, `diagnosis_text`,
-`resident_registration_number`, `medication_list`, `home_address`, `phone`, `insurance_member_id`.
-A destination with no allow-rule entry receives nothing.
+Deny by default, and the rules are per destination network, not per page. Only three fields
+ever pass to a peer or a model — `needs_escort`, `allergy_flags`, `mobility` — and the desk
+shows the rest by name: `diagnosis_code`, `diagnosis_text`, `resident_registration_number`,
+`medication_list`, `home_address`, `phone`, `insurance_member_id`. A destination with no
+allow-rule entry receives nothing. The peer's bridge never sees the private record: it receives
+the allow-listed projection plus the action's own arguments, which is exactly the body printed
+above. Neither does the model: `desk/wording.js` builds its prompt from the same projection,
+and a unit test fails if any private value appears in it.
 
 ## Verification
 
 ```sh
 export SKILL_DIR=../agentic-web-ref/skills/agentify-website   # the official skill, cloned
 ./tools/build.sh                       # build + --check all four networks
-node --test "tests/*.test.mjs"         # 15 tests over the desk's decisions
-PORT=8280 node tools/verify.mjs        # 27 browser checks in a real Chromium
+node --test "tests/*.test.mjs"         # 20 tests over the desk's decisions
+PORT=8280 node tools/verify.mjs        # 32 browser checks in a real Chromium
+node tools/discovery-log.mjs           # a real discovery + call log, written to tools/discovery-log.txt
 ```
 
 Results at the time of writing:
 
 - `tools/build.sh` — **OK** for all four networks (no warnings, no stale files, bridges written).
-- `node --test` — **15/15 pass**.
-- `tools/verify.mjs` — **27/27 pass**, no console error and no page error on any of the five
+- `node --test` — **20/20 pass**.
+- `tools/verify.mjs` — **32/32 pass**, no console error and no page error on any of the five
   pages; screenshots in `tools/screens/`.
+
+### Deterministic rules, proved without a model
+
+`desk/engine.js` imports nothing but the alert log — no network, no storage, no model module —
+and a test asserts exactly that. The tests then read the same log **41 ways**: one clock reading
+per alert's own arrival time. At every one of those 41 readings:
+
+- every alert is accounted for exactly once — 41 in, 3 cards and 38 explained folds out;
+- every high-safety alert is a card at rank 1, or a repeat folded into one: 4 safety alerts ×
+  41 readings = **164 checks, 0 safety alerts missed**;
+- the budget holds: never more than 3 non-safety cards, and a safety card never spends it;
+- the day is identical run to run, even with a model key saved in the browser. The model may
+  rewrite one card's sentence; it cannot move a card, a price or a deadline.
+
+One rule became stricter while writing these tests: the “nothing is due this week” fold used to
+run before the safety check, so a safety alert read more than seven days early could be
+deferred to later in the week. It cannot now — safety bypasses the week-ahead fold as well as
+the budget, and the 41 readings cover it. At the demo's frozen reading the three cards are
+unchanged.
+
+### The 24-hour undo, in one paragraph
+
+An approval writes a receipt whose SHA-256 covers the card, the alert, the action, the exact
+arguments, the origin, the actor, the time, the delivery note and the peer answer hash.
+`undoable_until` is exactly 24 hours after that timestamp, not after the visit. An undo inside
+the window marks the approval `reversed` and appends a second record (`hearth.reversal/v1`) that
+names the original hash; an undo past the window returns nothing and leaves the approval
+standing. Both receipts stay in the list, so the page shows that something was approved and
+reversed rather than that nothing happened. Tests cover the exact window length, the refusal
+after it, and the shape of the reversal.
 
 `tools/verify.mjs` runs the whole keyless flow: consent card content, three peer reads through
 three different bridges, the two refusals the desk explains, two approvals with hash receipts,
@@ -206,6 +358,10 @@ or Cloudflare Pages, use the header snippet in the skill's `references/bundle_an
 - **Frozen clock.** The desk reads the day at **9 December 2026, 15:20 KST** so the demo says the
   same thing whenever a reviewer opens it. `desk/app-clock.js` is the only place to change.
 - **Synthetic data.** The 41 alerts, the person, the institutions and the amounts are invented.
+- **No compliance claim.** Nothing here is certified, audited or approved under any health-data
+  regulation (HIPAA, GDPR, ISO 27001, SOC 2, or Korea's PIPA). The privacy properties described
+  above are what the code does with invented records, not a legal claim.
+- **One day, one household.** The engine is not tuned against a corpus of real caregiver logs.
 - **`?peers=` is a demo switch.** On the hosted subpath layout, peers are same-origin; the
   switch reproduces the multi-origin reality locally.
 

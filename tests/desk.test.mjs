@@ -4,6 +4,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 // A minimal browser stand-in for the three things these modules touch.
 const store = new Map();
@@ -13,7 +14,7 @@ globalThis.localStorage = {
   removeItem: (key) => store.delete(key),
 };
 
-const { ALERTS } = await import("../desk/data.js");
+const { ALERTS, FOLD_REASONS } = await import("../desk/data.js");
 const { compileDay, score, won, hoursUntil, BUDGET } = await import("../desk/engine.js");
 const { project, policyTable, ALLOW_RULES } = await import("../desk/sly.js");
 const receipts = await import("../desk/receipts.js");
@@ -178,6 +179,129 @@ test("the undo window closes after 24 hours", async () => {
   const all = receipts.receipts();
   assert.equal(receipts.undoLeft(stored), 0);
   assert.ok(all.length >= 1);
+});
+
+// ---------------------------------------------------------------------------
+// The deterministic half, proved over the whole log: 41 scenarios, one per alert.
+// ---------------------------------------------------------------------------
+
+/** Follow the repeat chain to the alert a fold really belongs to. */
+function rootOf(alert) {
+  let current = alert;
+  const seen = new Set();
+  while (current && current.duplicate_of && !seen.has(current.id)) {
+    seen.add(current.id);
+    current = ALERTS.find((item) => item.id === current.duplicate_of);
+  }
+  return current;
+}
+
+/** Every clock reading the demo could be read at: one per alert's own arrival time. */
+const READINGS = ALERTS.map((alert) => new Date(alert.at));
+
+test("41 readings: every alert is accounted for exactly once, as a card or a fold", () => {
+  assert.equal(READINGS.length, 41);
+  for (const now of READINGS) {
+    const day = compileDay(now);
+    assert.equal(day.cards.length + day.folded.length, ALERTS.length, `${now.toISOString()}: conservation`);
+    const seen = [...day.cards.map((card) => card.alert_id), ...day.folded.map((entry) => entry.alert.id)];
+    assert.equal(new Set(seen).size, ALERTS.length, `${now.toISOString()}: no alert counted twice`);
+    for (const entry of day.folded) {
+      assert.ok(entry.reason && entry.detail, `${now.toISOString()}: ${entry.alert.id} has no reason`);
+    }
+  }
+});
+
+test("41 readings: no safety alert is ever folded away", () => {
+  let high = 0;
+  let onCard = 0;
+  let merged = 0;
+  for (const now of READINGS) {
+    const day = compileDay(now);
+    for (const alert of ALERTS.filter((item) => item.safety === "high")) {
+      high += 1;
+      const card = day.cards.find((item) => item.alert_id === alert.id);
+      if (card) {
+        assert.equal(card.lane, "safety", `${now.toISOString()}: ${alert.id} must be a safety card`);
+        assert.equal(card.rank, 1, `${now.toISOString()}: a safety card takes card 1`);
+        onCard += 1;
+        continue;
+      }
+      // A repeat of a safety alert may be folded — but only into a card that is on the desk.
+      const fold = day.folded.find((entry) => entry.alert.id === alert.id);
+      assert.ok(fold, `${now.toISOString()}: ${alert.id} is neither a card nor explained`);
+      assert.equal(fold.reason, FOLD_REASONS.duplicate, `${now.toISOString()}: ${alert.id} was folded for ${fold.reason}`);
+      const root = rootOf(alert);
+      assert.ok(day.cards.some((item) => item.alert_id === root.id), `${now.toISOString()}: ${alert.id} repeats ${root.id}, which is not a card`);
+      merged += 1;
+    }
+  }
+  assert.equal(high, 4 * 41, "four high-safety alerts, read 41 ways");
+  assert.ok(onCard >= 41, "the root safety alert becomes a card at every reading");
+  assert.ok(merged > 0, "the three repeats are folded into that card rather than lost");
+});
+
+test("41 readings: the budget of three holds, and safety never spends it", () => {
+  for (const now of READINGS) {
+    const day = compileDay(now);
+    const nonSafety = day.cards.filter((card) => card.lane !== "safety");
+    assert.ok(nonSafety.length <= BUDGET.cardsPerDay, `${now.toISOString()}: ${nonSafety.length} over budget`);
+    assert.equal(day.budget.used, nonSafety.length);
+    assert.equal(day.budget.cards_per_day, 3);
+    assert.equal(day.budget.safety_bypass, true);
+  }
+});
+
+test("engine.js has no model in it, and a saved key cannot move a card", async () => {
+  const source = readFileSync(new URL("../desk/engine.js", import.meta.url), "utf8");
+  const imports = [...source.matchAll(/from\s+"([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(imports, ["./data.js"], "engine.js imports nothing but the alert log");
+  for (const forbidden of ["fetch(", "XMLHttpRequest", "localStorage", "sessionStorage", "apiKey"]) {
+    assert.equal(source.includes(forbidden), false, `engine.js must touch no network and no stored settings: ${forbidden}`);
+  }
+
+  const before = compileDay(NOW);
+  wording.saveSettings({ router: "custom", base_url: "https://example.test/v1", model: "some-model", key: "sk-test" });
+  assert.equal(wording.hasKey(), true, "a key is saved for this visit");
+  const after = compileDay(NOW);
+  wording.deleteSettings();
+  assert.equal(wording.hasKey(), false);
+  assert.deepEqual(
+    after.cards.map((card) => [card.id, card.alert_id, card.title, card.cost.at_stake, card.score.total, card.deadline.text, card.reversible.can]),
+    before.cards.map((card) => [card.id, card.alert_id, card.title, card.cost.at_stake, card.score.total, card.deadline.text, card.reversible.can])
+  );
+  assert.deepEqual(
+    after.folded.map((entry) => [entry.alert.id, entry.reason]),
+    before.folded.map((entry) => [entry.alert.id, entry.reason])
+  );
+});
+
+test("the undo window is exactly 24 hours, and a closed window cannot be reversed", async () => {
+  const day = compileDay(NOW);
+  const card = day.cards[1];
+  const record = await receipts.approve({ card, args: card.action.body, origin: "https://example.test" });
+  const windowMs = new Date(record.undoable_until).getTime() - new Date(record.at).getTime();
+  assert.equal(windowMs, 24 * 3600 * 1000, "the window is 24 hours from the approval, not from the visit");
+  assert.equal(receipts.undoLeft(record), 24 * 3600 * 1000 - (Date.now() - new Date(record.at).getTime()));
+
+  // Simulate the clock moving past the window, the way the browser would see it later.
+  const all = JSON.parse(store.get("hearth.receipts.v1"));
+  const at = all.findIndex((item) => item.id === record.id);
+  all[at].undoable_until = new Date(Date.now() - 1000).toISOString();
+  store.set("hearth.receipts.v1", JSON.stringify(all));
+  assert.equal(await receipts.undo(record.id), null, "past the window the desk refuses");
+  assert.equal(receipts.receiptById(record.id).status, "approved", "and the approval stands");
+
+  const back = JSON.parse(store.get("hearth.receipts.v1"));
+  const index = back.findIndex((item) => item.id === record.id);
+  back[index].undoable_until = new Date(Date.now() + 60 * 1000).toISOString();
+  store.set("hearth.receipts.v1", JSON.stringify(back));
+  const reversal = await receipts.undo(record.id);
+  assert.ok(reversal, "inside the window it reverses");
+  assert.equal(reversal.kind, "hearth.reversal/v1");
+  assert.equal(reversal.reverses, record.hash);
+  assert.notEqual(reversal.hash, record.hash, "the reversal is its own hashed record");
+  assert.equal(receipts.receiptById(record.id).status, "reversed");
 });
 
 test("the model prompt carries the shared facts and none of the private record", () => {

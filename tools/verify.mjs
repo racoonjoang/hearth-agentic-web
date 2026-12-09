@@ -79,6 +79,18 @@ try {
 
   check("the page titles the day", (await page.textContent("h1")).replace(/\s+/g, " ").includes("41 care alerts"), await page.textContent("h1"));
   check("three cards render", (await page.locator(".card").count()) === 3, `${await page.locator(".card").count()} cards`);
+  const beforeNum = (await page.textContent("#ba-before-num")).trim();
+  const afterNum = (await page.textContent("#ba-after-num")).trim();
+  const cells = await page.locator("#ba-track span").count();
+  const coloured = await page.locator("#ba-track span.safety, #ba-track span.money, #ba-track span.schedule").count();
+  check("the first screen sets 41 alerts against 3 decisions", beforeNum === "41" && afterNum === "3", `${beforeNum} → ${afterNum}`);
+  check("the strip draws one cell per alert, three of them cards", cells === 41 && coloured === 3, `${cells} cells, ${coloured} cards`);
+  const baNote = (await page.textContent(".ba")).replace(/\s+/g, " ");
+  check(
+    "the strip names the four senders and the fold count",
+    baNote.includes("Hanbit Clinic 12") && baNote.includes("Onnuri Pharmacy 9") && baNote.includes("Saevit LTC 9") && baNote.includes("Mirae Care 11") && baNote.includes("38 folded"),
+    baNote.slice(0, 160)
+  );
   check(
     "a safety card is card 1",
     (await page.locator(".card").first().getAttribute("data-lane")) === "safety",

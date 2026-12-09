@@ -148,6 +148,71 @@ code { font: 0.85em/1.4 var(--mono); background: var(--paper-2); padding: 0.1em 
 .meter.keyless .dot { background: var(--faint); }
 .meter.safety .dot { background: var(--safety); }
 
+/* the 41 → 3 comparison, the first thing under the headline */
+
+.ba {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  align-items: stretch;
+  margin-top: 1.3rem;
+  padding: 0.9rem 1.05rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.ba-panel { min-width: 0; }
+.ba-label {
+  margin: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.ba-figure { display: flex; align-items: baseline; gap: 0.45rem; margin: 0.1rem 0 0.25rem; }
+.ba-num {
+  font-family: var(--serif);
+  font-size: clamp(2.1rem, 5.4vw, 3.1rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ba-panel.before .ba-num { color: var(--faint); }
+.ba-panel.after .ba-num { color: var(--ember); }
+.ba-unit { font-size: 0.9rem; color: var(--muted); }
+.ba-note { margin: 0; font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
+.ba-arrow {
+  align-self: center;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--line-strong);
+}
+.ba-track-wrap { grid-column: 1 / -1; margin-top: 0.55rem; }
+.ba-track { display: flex; gap: 2px; height: 13px; }
+.ba-track span { flex: 1 1 0; min-width: 0; border-radius: 3px; background: var(--paper-2); }
+.ba-track span.safety { background: var(--safety); }
+.ba-track span.money { background: var(--money); }
+.ba-track span.schedule { background: var(--schedule); }
+.ba-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.95rem;
+  margin: 0.45rem 0 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.ba-legend .key { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.ba-legend .swatch { width: 0.55rem; height: 0.55rem; border-radius: 2px; background: var(--paper-2); border: 1px solid var(--line); }
+.ba-legend .swatch.safety { background: var(--safety); border-color: var(--safety); }
+.ba-legend .swatch.money { background: var(--money); border-color: var(--money); }
+.ba-legend .swatch.schedule { background: var(--schedule); border-color: var(--schedule); }
+
+@media (max-width: 640px) {
+  .ba { grid-template-columns: 1fr; gap: 0.35rem; }
+  .ba-arrow { justify-self: start; transform: rotate(90deg); margin: 0.1rem 0 0.1rem 0.4rem; }
+  .ba-panel.before { padding-bottom: 0.2rem; border-bottom: 1px dashed var(--line); }
+}
+
 /* ---------- sections ---------- */
 
 section { padding: 1.6rem 0 2.2rem; }

@@ -57,7 +57,8 @@ export function score(alert, now) {
 /** "₩168,000" — the desk never shows a raw number without its unit. */
 export function won(amount) {
   if (amount === null || amount === undefined) return "not priced";
-  return "₩" + amount.toLocaleString("en-US");
+  const sign = amount < 0 ? "-" : "";
+  return sign + "₩" + Math.abs(amount).toLocaleString("en-US");
 }
 
 /** "tomorrow 18:00 · in 27 h", in the reader's timezone, from a fixed clock. */
@@ -218,8 +219,10 @@ export function compileDay(now = new Date()) {
       });
       continue;
     }
+    // A high-safety alert is never deferred to later in the week: safety bypasses the
+    // week-ahead fold as well as the budget of three. (tested over 41 readings)
     const hours = hoursUntil(alert.due, now);
-    if (hours !== null && hours > 7 * 24) {
+    if (alert.safety !== "high" && hours !== null && hours > 7 * 24) {
       folded.push({
         alert,
         reason: FOLD_REASONS.later,

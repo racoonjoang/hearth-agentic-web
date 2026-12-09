@@ -347,6 +347,53 @@ function meterHtml(current) {
   return chips.join("");
 }
 
+/**
+ * The before/after strip at the top of the page: everything that arrived yesterday on the
+ * left, the three things today asks for on the right, and one row of 41 cells that shows the
+ * compression itself. Every number comes from the compiled day, never from the markup.
+ */
+function renderBeforeAfter(current) {
+  const set = (selector, text) => {
+    const node = document.querySelector(selector);
+    if (node) node.textContent = text;
+  };
+  const by = current.counts.by_source;
+  const spread = ["clinic", "pharmacy", "insurer", "care_agency"]
+    .filter((id) => by[id])
+    .map((id) => `${SOURCES[id].short} ${by[id]}`)
+    .join(" · ");
+  const safety = current.cards.filter((card) => card.lane === "safety").length;
+  const money = current.cards.filter((card) => card.lane === "money").length;
+  const schedule = current.cards.filter((card) => card.lane === "schedule").length;
+
+  set("#ba-before-num", String(current.counts.total));
+  set("#ba-after-num", String(current.cards.length));
+  set("#ba-before-note", `${spread} — four systems, four formats, no order on any of them.`);
+  set(
+    "#ba-after-note",
+    `${safety} safety outside the budget, ${current.budget.used} on the budget of ${current.budget.cards_per_day}, ${current.counts.folded} folded with a reason.`
+  );
+
+  const track = document.querySelector("#ba-track");
+  if (track) {
+    track.innerHTML =
+      current.cards.map((card) => `<span class="${h(card.lane)}"></span>`).join("") +
+      Array.from({ length: current.counts.folded }, () => "<span></span>").join("");
+  }
+  const legend = document.querySelector("#ba-legend");
+  if (legend) {
+    const keys = [
+      ["safety", `${safety} safety`],
+      ["money", `${money} money`],
+      ["schedule", `${schedule} schedule`],
+      ["", `${current.counts.folded} folded`],
+    ];
+    legend.innerHTML =
+      `<span class="key"><span class="swatch"></span>1 cell = 1 alert</span>` +
+      keys.map(([lane, label]) => `<span class="key"><span class="swatch ${lane}"></span>${h(label)}</span>`).join("");
+  }
+}
+
 function peerBlock(cardId) {
   const answer = peerOf(cardId);
   if (!answer) return "";
@@ -374,6 +421,8 @@ function formatAnswer(data) {
   if (!data || typeof data !== "object") return [["answer", String(data)]];
   const labels = {
     remaining_visits: "Remaining covered visits",
+    price_difference_krw: "Price difference",
+    prescription: "Prescription",
     covered_amount_krw: "Covered amount",
     claim_deadline: "Claim window closes",
     benefit_year_ends: "Benefit year ends",
@@ -579,6 +628,7 @@ function render() {
   set("#demo-clock", `Reading the day at ${h(timeLabel(DEMO_NOW.toISOString()))} · demo data`);
   set("#count-total", current.counts.total);
   set("#count-cards", current.cards.length);
+  renderBeforeAfter(current);
   set("#meters", meterHtml(current));
   set("#cards", current.cards.map(cardHtml).join(""));
   set("#budget-note", `${current.budget.cards_per_day} cards a day, enforced here in code. ${current.budget.safety_cards} safety card${current.budget.safety_cards === 1 ? "" : "s"} came outside that budget. ${current.counts.decisions_available} alerts actually needed a decision; the rest were repeats, notices or the other side's work.`);

@@ -44,6 +44,27 @@
           whether it can be undone. A safety card does not wait for the budget. Nothing here is medical advice: the
           clinical decision stays with her care team.
         </p>
+
+        <!-- The comparison a reviewer should get in one glance: everything that arrived,
+             and the three things today actually asks for. Filled from the compiled day. -->
+        <div class="ba" id="before-after" role="group" aria-label="Yesterday's 41 alerts compared with today's 3 decisions">
+          <div class="ba-panel before">
+            <p class="ba-label">Yesterday · arrived</p>
+            <p class="ba-figure"><span class="ba-num" id="ba-before-num">41</span><span class="ba-unit">alerts</span></p>
+            <p class="ba-note" id="ba-before-note">Four institutions, four formats, no order and no cost on any of them.</p>
+          </div>
+          <div class="ba-arrow" aria-hidden="true">→</div>
+          <div class="ba-panel after">
+            <p class="ba-label">Today · decided</p>
+            <p class="ba-figure"><span class="ba-num" id="ba-after-num">3</span><span class="ba-unit">decisions</span></p>
+            <p class="ba-note" id="ba-after-note">1 safety card outside the budget, 2 on it, 38 folded with a reason.</p>
+          </div>
+          <div class="ba-track-wrap">
+            <div class="ba-track" id="ba-track" aria-hidden="true"></div>
+            <p class="ba-legend" id="ba-legend"></p>
+          </div>
+        </div>
+
         <div class="meters" id="meters"></div>
       </section>
 

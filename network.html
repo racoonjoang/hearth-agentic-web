@@ -12,6 +12,25 @@
       .net-table code { font-size: 0.8rem; }
       ol.steps li { margin-bottom: 0.5rem; }
       .legend { color: var(--muted); font-size: 0.85rem; }
+      pre.log {
+        margin: 0.5rem 0 0.5rem;
+        padding: 0.75rem 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper-2);
+        font: 0.76rem/1.55 var(--mono);
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .flow { display: grid; gap: 0.4rem; margin: 0.6rem 0 1rem; }
+      .flow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.85rem; }
+      .flow-node {
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        padding: 0.2rem 0.55rem;
+        background: var(--card);
+      }
+      .flow-arrow { color: var(--faint); }
     </style>
   </head>
   <body>
@@ -96,6 +115,65 @@
           None of this needs a model, a server, an account or a key. With the visitor's own key,
           the chat can additionally run a peer <em>network</em> — the peer's agents answer on the
           visitor's router, with the consent card naming the site first.
+        </p>
+      </section>
+
+      <section aria-labelledby="discover-h">
+        <h2 id="discover-h">How one origin finds another</h2>
+        <p class="legend">
+          One known thing is enough: the other site's URL. From there it is three public files
+          and one frame, all served by the other site, on the other site's origin.
+        </p>
+        <div class="flow">
+          <div class="flow-row">
+            <span class="flow-node">hearth_desk</span><span class="flow-arrow">→</span>
+            <span class="flow-node">GET /pharmacy/agent-manifest.json</span><span class="flow-arrow">→</span>
+            <span class="flow-node">network name matches exactly</span>
+          </div>
+          <div class="flow-row">
+            <span class="flow-arrow">then</span>
+            <span class="flow-node">GET /pharmacy/pharmacy_desk.network.json</span><span class="flow-arrow">→</span>
+            <span class="flow-node">front agent validated · definition sha256</span>
+          </div>
+          <div class="flow-row">
+            <span class="flow-arrow">then</span>
+            <span class="flow-node">frame /pharmacy/bridge/action-bridge.html</span><span class="flow-arrow">→</span>
+            <span class="flow-node">caller origin checked · arguments validated · read runs there</span>
+          </div>
+          <div class="flow-row">
+            <span class="flow-arrow">and back</span>
+            <span class="flow-node">/clinic/ → get_desk_summary on hearth_desk</span>
+          </div>
+        </div>
+
+        <p class="legend">Captured by <code>node tools/discovery-log.mjs</code> against the two-origin local setup and written to <code>tools/discovery-log.txt</code>:</p>
+        <pre class="log">origin        .well-known  manifest  CORS  network        front agent    tools  definition sha256
+hearth (desk) 200          200       *     hearth_desk    hearth_desk    1      9c8406305ee7…
+clinic        200          200       *     clinic_desk    clinic_desk    1      0b91b2ac9a54…
+pharmacy      200          200       *     pharmacy_desk  pharmacy_desk  1      2e34274971f7…
+insurer       200          200       *     insurer_desk   insurer_desk   1      3ee159e904fa…</pre>
+        <p class="legend">
+          Four different origins, four public paths, <code>Access-Control-Allow-Origin: *</code>
+          on the machine-readable files. No registry, no account, no shared server.
+        </p>
+
+        <h3>One call, as it went</h3>
+        <pre class="log">GET http://127.0.0.1:8181/pharmacy/agent-manifest.json         → 200 · application/json · CORS *
+GET http://127.0.0.1:8181/pharmacy/pharmacy_desk.network.json  → 200 · application/json · CORS *
+GET http://127.0.0.1:8181/pharmacy/bridge/action-bridge.html   → 200 · text/html  (framed on the peer)
+
+request  Family approval for the pharmacist's substitution review on prescription RX-88213. …
+body     {"needs_escort":true,"allergy_flags":["penicillin"],
+          "mobility":"Walker; about 15 m without a rest","prescription":"RX-88213"}
+withheld diagnosis_code, diagnosis_text, resident_registration_number, medication_list,
+         home_address, phone, insurance_member_id
+answered pharmacy_desk on http://127.0.0.1:8181
+network  sha256 2e34274971f7…cba4ff      answer sha256 1d484001dd47…8d32ca</pre>
+        <p class="legend">
+          The hosted copy serves the four sites as subpaths of one origin, which is a hosting
+          convenience; the honest multi-origin version runs the peers on a second port
+          (<code>?peers=</code>). Both go through the same code, and the browser enforces the
+          boundary in the two-origin one.
         </p>
       </section>
 
