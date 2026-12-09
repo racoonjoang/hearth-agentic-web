@@ -1,0 +1,69 @@
+{
+  "brand": "Hanbit Care Hospital",
+  "networks": [
+    {
+      "name": "clinic_desk",
+      "front_man": "clinic_desk",
+      "hocon": "./clinic_desk.network.json",
+      "description": "One CT appointment's slot state, escort window, fee and answer deadline, plus a question to the family's own desk.",
+      "tags": ["agentified-website", "caregiving", "clinic"],
+      "sample_queries": [
+        "When is the CT scan and when does the ward need an answer?",
+        "Is an escort really needed, and what happens if nobody comes?",
+        "How much does the ward's escort service cost?",
+        "Ask the family's desk whether the escort is confirmed.",
+        "Move the appointment to the following week."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": ["http://127.0.0.1:8080"],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Asks only the family's Hearth desk, after the visitor allows that request."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "clinic_desk",
+    "front_man": "clinic_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#3a4a86"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "clinic_desk",
+        "front_man": "clinic_desk",
+        "aliases": ["clinic_desk"],
+        "url": "clinic_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_slot_status"]
+  }
+}

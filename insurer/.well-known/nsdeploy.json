@@ -1,0 +1,17 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "insurer_desk",
+      "front_man": "insurer_desk",
+      "aliases": [
+        "insurer_desk"
+      ],
+      "url": "insurer_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hanbit Care Hospital · day-clinic appointment</title>
+    <meta name="description" content="A hospital ward page that publishes an agent network, asks a family's desk a question through its bridge, and answers with the slot's real state." />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="site.js"></script>
+    <script type="module" src="site-ui.js"></script>
+  </head>
+  <body style="--accent: #3a4a86">
+    <header class="site">
+      <div class="wrap site-row">
+        <span class="site-mark"><span class="bar" aria-hidden="true"></span>Hanbit Care Hospital</span>
+        <span class="site-role">3F geriatric day-clinic · demo record</span>
+        <nav><a href="../">Hearth desk</a></nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <h1>CT scan · 12 December, 09:00</h1>
+      <p class="lede">
+        The slot is held. The ward needs a family member present from 08:30 to 11:00 because of
+        the sedation, and the answer is due by 18:00 tomorrow. This page publishes an agent
+        network so a family's desk can check the same state, and so the ward can ask that desk
+        one question in the other direction.
+      </p>
+
+      <div class="grid" id="tiles"></div>
+
+      <div class="panel">
+        <h2>The ward's question</h2>
+        <table class="facts" id="facts"></table>
+      </div>
+
+      <div class="panel">
+        <h2>Ask the family's desk, the other way round</h2>
+        <p class="small">
+          Most peer examples run one way. This button runs the link backwards: this page loads
+          the family's Hearth desk, in a hidden frame on the desk's own origin, and asks it one
+          read — is the escort confirmed? Nothing about the patient is sent with the question.
+        </p>
+        <div class="handoff">
+          <button type="button" class="primary" id="ask-hearth">Ask the Hearth desk</button>
+          <span class="small" id="handoff-status" role="status"></span>
+        </div>
+        <div id="handoff-out"></div>
+      </div>
+
+      <div class="panel">
+        <h2>What this site shares with an agent</h2>
+        <p>
+          One read action, <code>get_slot_status</code>, listed in
+          <a href="agent-manifest.json">agent-manifest.json</a> and in the network
+          <a href="clinic_desk.network.json">clinic_desk</a>. A caller runs it here, on this
+          origin, in this site's action bridge.
+        </p>
+        <div class="callout warn">
+          No write action. A booking, a scan order or a clinical decision is not something this
+          page lets an agent do; the ward's own system holds that.
+        </div>
+      </div>
+
+      <section class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Hanbit</h2>
+        <p class="small">
+          This page's agent network runs in your browser and reads the appointment above. Your
+          messages go to the model provider you choose below.
+        </p>
+        <p id="assistant-status" role="status">Connecting the assistant… The page works without it.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site">
+      <div class="wrap">
+        <p>Demo data. No real patient, ward or appointment exists here. · <a href="../">Back to the Hearth desk</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

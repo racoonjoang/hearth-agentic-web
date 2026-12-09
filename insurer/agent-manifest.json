@@ -1,0 +1,68 @@
+{
+  "brand": "Saevit Long-term Care",
+  "networks": [
+    {
+      "name": "insurer_desk",
+      "front_man": "insurer_desk",
+      "hocon": "./insurer_desk.network.json",
+      "description": "One long-term care plan's remaining covered visits, claim window and premium, read-only.",
+      "tags": ["agentified-website", "caregiving", "insurer"],
+      "sample_queries": [
+        "How many covered visits are left this year, and what is one visit worth?",
+        "When does the claim window close?",
+        "How much is the monthly premium?",
+        "Can you file the claim for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This site calls no other site. Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "insurer_desk",
+    "front_man": "insurer_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f6b4a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "insurer_desk",
+        "front_man": "insurer_desk",
+        "aliases": ["insurer_desk"],
+        "url": "insurer_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_benefit_status"]
+  }
+}

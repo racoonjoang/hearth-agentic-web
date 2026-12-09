@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hearth · the caregiver's three-card desk</title>
+    <meta
+      name="description"
+      content="Hearth compresses dozens of care alerts from a hospital, a pharmacy and an insurer into at most three decisions a day, with the cost, the consequence and the undo window on every card."
+    />
+    <link rel="stylesheet" href="assistant.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Dev hook: with ?probe=1 the page records its own errors, so a check can read them
+         instead of watching a console. It does nothing on a normal visit. -->
+    <script>
+      if (location.search.includes("probe")) {
+        window.__err = [];
+        addEventListener("error", (event) => window.__err.push(String(event.message)));
+        addEventListener("unhandledrejection", (event) => window.__err.push("rejection: " + String(event.reason)));
+      }
+    </script>
+    <script type="module" src="site.js"></script>
+    <script type="module" src="desk/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#today">Skip to today's cards</a>
+
+    <header class="masthead">
+      <div class="wrap masthead-row">
+        <p class="brand"><span class="flame" aria-hidden="true">◆</span> Hearth</p>
+        <p class="tagline">A judgment desk for one family and four institutions.</p>
+        <p class="clock" id="demo-clock">Demo clock loading…</p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="lede" aria-labelledby="lede-heading">
+        <h1 id="lede-heading">
+          <span class="num" id="count-total">41</span> care alerts arrived yesterday.<br />
+          Today asks for <span class="num" id="count-cards">3</span> decisions.
+        </h1>
+        <p class="lede-sub">
+          Every card says who is asking, what it costs now and what is at stake, what happens if it is skipped, and
+          whether it can be undone. A safety card does not wait for the budget. Nothing here is medical advice: the
+          clinical decision stays with her care team.
+        </p>
+        <div class="meters" id="meters"></div>
+      </section>
+
+      <section id="today" aria-labelledby="today-heading">
+        <div class="section-head">
+          <h2 id="today-heading">Today's cards</h2>
+          <p class="section-note" id="budget-note"></p>
+        </div>
+        <div id="cards" class="cards"></div>
+      </section>
+
+      <section id="folded" aria-labelledby="folded-heading">
+        <div class="section-head">
+          <h2 id="folded-heading">The other <span id="folded-count">38</span>, and why they were folded</h2>
+          <p class="section-note">
+            Folding is not hiding. Each alert is still here with the rule that put it aside, and the one that nearly
+            made today's three.
+          </p>
+        </div>
+        <div class="filters" id="fold-filters" role="group" aria-label="Filter folded alerts by source"></div>
+        <ol class="folded-list" id="folded-list"></ol>
+      </section>
+
+      <section id="claims" aria-labelledby="claims-heading">
+        <div class="section-head">
+          <h2 id="claims-heading">Receipts</h2>
+          <p class="section-note">
+            Each approval is bound to a hash over the card, the exact arguments, the origin and the time. The undo
+            button works for 24 hours, and writes a second receipt when it is used.
+          </p>
+        </div>
+        <div id="receipt-list" class="receipts"></div>
+      </section>
+
+      <section id="privacy" aria-labelledby="privacy-heading">
+        <div class="section-head">
+          <h2 id="privacy-heading">What leaves this page</h2>
+          <p class="section-note">
+            Her diagnosis, national ID, medication list, address, phone and member number stay here. Every outbound
+            request is built from an allow list, and this drawer shows the exact body that was sent.
+          </p>
+        </div>
+
+        <div class="privacy-grid">
+          <div class="panel">
+            <h3>Private record and its rules</h3>
+            <div id="field-table" class="field-table"></div>
+          </div>
+          <div class="panel">
+            <h3>Outbound requests, as sent</h3>
+            <div id="ledger" class="ledger"></div>
+            <div class="panel-foot">
+              <button type="button" class="ghost small" id="clear-ledger">Clear this log</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="panel model-panel" id="model-panel">
+          <summary><h3>Model settings (optional)</h3></summary>
+          <p class="section-note">
+            Without a key the desk runs on its own code: the cards, the amounts, the deadlines, the budget, the peer
+            requests, the receipts and the undo all work. With a key, a model may rewrite one card's sentence. It
+            cannot reorder cards, change an amount, move a deadline or approve anything.
+          </p>
+          <form id="model-form" class="model-form">
+            <label>
+              Router
+              <select id="model-router" name="router"></select>
+            </label>
+            <label>
+              Endpoint
+              <input id="model-base" name="base_url" type="url" autocomplete="off" spellcheck="false" />
+            </label>
+            <label>
+              Model
+              <input id="model-name" name="model" type="text" autocomplete="off" spellcheck="false" />
+            </label>
+            <label>
+              API key (kept in this browser only)
+              <input id="model-key" name="key" type="password" autocomplete="off" spellcheck="false" />
+            </label>
+            <p class="hint" id="router-note"></p>
+            <div class="model-buttons">
+              <button type="submit" class="primary">Save settings</button>
+              <button type="button" class="ghost" id="model-delete">Delete settings</button>
+              <span class="status" id="model-status" role="status"></span>
+            </div>
+          </form>
+        </details>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the Hearth desk</h2>
+        <p>
+          The same desk as a conversation, running this site's published agent network in your browser. It can read
+          today's cards, run one approval, and ask the hospital, the pharmacy or the insurer — each after you agree on
+          a card that names the site and the request.
+        </p>
+        <p class="assistant-note">
+          Your messages, and the page data the network reads, go to the model provider you choose in the settings
+          below. The private record in “What leaves this page” is never part of a request.
+        </p>
+        <p id="assistant-status" role="status">
+          Connecting the assistant… If this message stays, the assistant could not load. The desk above still works.
+        </p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <section id="about" aria-labelledby="about-heading">
+        <h2 id="about-heading">How this desk works</h2>
+        <div class="about-grid">
+          <div>
+            <h3>The four sites</h3>
+            <ul class="links">
+              <li><a href="../clinic/">Hanbit Care Hospital</a> · <code>clinic_desk</code></li>
+              <li><a href="../pharmacy/">Onnuri Pharmacy</a> · <code>pharmacy_desk</code></li>
+              <li><a href="../insurer/">Saevit Long-term Care</a> · <code>insurer_desk</code></li>
+              <li>Hearth itself · <code>hearth_desk</code></li>
+            </ul>
+            <p class="small">
+              Each site publishes an <code>agent-manifest.json</code>, a resolved network, a shared-read bridge and a
+              runtime. Hearth asks a peer by loading the peer's bridge and running the peer's own read on the peer's
+              origin — never a copy of its code here.
+            </p>
+          </div>
+          <div>
+            <h3>What the desk does not do</h3>
+            <ul class="small">
+              <li>It gives no medical advice and makes no clinical judgment.</li>
+              <li>It does not claim an institution has acted when this demo has no live connection to it.</li>
+              <li>It does not let a model change a number, a deadline or the order of a card.</li>
+              <li>It does not send a field that no allow rule names.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Demo data</h3>
+            <p class="small">
+              Every person, institution, amount and date here is synthetic. Nothing is connected to a real hospital, a
+              real pharmacy or a real insurer. The clocks are frozen at the readings shown in the header so the demo
+              reads the same tomorrow.
+            </p>
+          </div>
+        </div>
+        <p class="legal">
+          Hearth is a decision desk, not a clinician. Nothing on this page is medical advice, a diagnosis or a
+          prescription. For anything clinical, contact her care team.
+        </p>
+      </section>
+    </main>
+
+    <p class="advice-banner" role="note">
+      <strong>Hearth gives no medical advice.</strong> It carries the care team's own flag and asks
+      permission for a professional to proceed; every clinical decision stays with them.
+    </p>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p>
+          Hearth · caregiver's three-card desk · an <a href="https://github.com/cognizant-ai-labs/agentic-web">open
+          agentic web</a> submission · <a href="network.html">network and conformance</a>
+        </p>
+      </div>
+    </footer>
+
+    <dialog id="consent-dialog" class="consent">
+      <form method="dialog" class="consent-body" id="consent-body"></form>
+    </dialog>
+
+    <dialog id="approve-dialog" class="approve">
+      <form method="dialog" class="approve-body" id="approve-body"></form>
+    </dialog>
+  </body>
+</html>

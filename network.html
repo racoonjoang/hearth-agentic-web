@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hearth · network and conformance</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .net-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 0.6rem 0 1.4rem; }
+      .net-table th, .net-table td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+      .net-table th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+      .net-table code { font-size: 0.8rem; }
+      ol.steps li { margin-bottom: 0.5rem; }
+      .legend { color: var(--muted); font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="wrap masthead-row">
+        <p class="brand"><span class="flame" aria-hidden="true">◆</span> Hearth</p>
+        <p class="tagline">Network and conformance</p>
+        <p class="clock"><a href="./">← the desk</a></p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="lede" aria-labelledby="net-h">
+        <h1 id="net-h">Four published networks, and what each one exposes</h1>
+        <p class="lede-sub">
+          Every site here is an ordinary static site: an <code>agent-manifest.json</code>, a
+          resolved network in JSON, a shared-read bridge, a browser runtime, and one read
+          action. The desk asks a peer by loading the peer's bridge and running the peer's own
+          code on the peer's origin. No site's code runs on another site.
+        </p>
+      </section>
+
+      <table class="net-table">
+        <thead>
+          <tr><th>Site</th><th>Network</th><th>Reads it shares with other sites</th><th>Writes</th><th>Files</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Hearth (this site)</td>
+            <td><code>hearth_desk</code></td>
+            <td><code>get_desk_summary</code> — which of today's three cards are open, whether the escort is confirmed. No amounts, no name, nothing clinical.</td>
+            <td>None shared. Approvals stay on this page and are recorded with a hash.</td>
+            <td><a href="agent-manifest.json">manifest</a> · <a href="hearth_desk.network.json">network</a> · <a href="links.json">links</a></td>
+          </tr>
+          <tr>
+            <td><a href="clinic/">Hanbit Care Hospital</a></td>
+            <td><code>clinic_desk</code></td>
+            <td><code>get_slot_status</code> — the CT slot, the escort window, the fee, the answer deadline.</td>
+            <td>None. A booking or a scan order stays in the ward's own system.</td>
+            <td><a href="clinic/agent-manifest.json">manifest</a> · <a href="clinic/clinic_desk.network.json">network</a> · <a href="clinic/links.json">links</a></td>
+          </tr>
+          <tr>
+            <td><a href="pharmacy/">Onnuri Pharmacy</a></td>
+            <td><code>pharmacy_desk</code></td>
+            <td><code>get_review_status</code> — the pharmacist's flag, her substitute, stock, the deadline.</td>
+            <td>None. Dispensing is the pharmacist's.</td>
+            <td><a href="pharmacy/agent-manifest.json">manifest</a> · <a href="pharmacy/pharmacy_desk.network.json">network</a> · <a href="pharmacy/links.json">links</a></td>
+          </tr>
+          <tr>
+            <td><a href="insurer/">Saevit Long-term Care</a></td>
+            <td><code>insurer_desk</code></td>
+            <td><code>get_benefit_status</code> — remaining covered visits, the claim window, eligibility, the rule version.</td>
+            <td>None, by design: read-only.</td>
+            <td><a href="insurer/agent-manifest.json">manifest</a> · <a href="insurer/insurer_desk.network.json">network</a> · <a href="insurer/links.json">links</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="legend">
+        Network URL = the folder that holds <code>agent-manifest.json</code>, then the network name.
+        A caller resolves the manifest, picks the entry whose name matches exactly, fetches the
+        network definition, validates it, and then runs it in its own browser.
+      </p>
+
+      <section aria-labelledby="call-h">
+        <h2 id="call-h">What happens when the desk asks a peer</h2>
+        <ol class="steps">
+          <li>The visitor reads a consent card: the institution, its origin, the purpose, the exact request, and every field that would leave.</li>
+          <li>
+            The desk fetches the peer's <code>agent-manifest.json</code> and its network file and
+            checks them: the network name must match exactly, the front agent must exist, and the
+            definition is hashed. That hash is shown on the card with the answer.
+          </li>
+          <li>
+            The desk loads the peer's <code>bridge/action-bridge.html</code> in a hidden frame. The
+            peer's own code checks the caller's origin against the origins it shares that read
+            with, validates the arguments against the action's schema, and runs it <em>on its own
+            origin</em>.
+          </li>
+          <li>The answer comes back as data. The desk shows it, hashes it, and records the request in “What leaves this page”.</li>
+        </ol>
+        <p class="legend">
+          None of this needs a model, a server, an account or a key. With the visitor's own key,
+          the chat can additionally run a peer <em>network</em> — the peer's agents answer on the
+          visitor's router, with the consent card naming the site first.
+        </p>
+      </section>
+
+      <section aria-labelledby="spec-h">
+        <h2 id="spec-h">Where each part of the profile lives</h2>
+        <table class="net-table">
+          <thead><tr><th>Profile requirement (MVP 0.3)</th><th>Here</th></tr></thead>
+          <tbody>
+            <tr><td>Common multi-agent representation</td><td>Each site publishes a resolved Neuro SAN-style network in JSON; <code>hearth_desk</code> has one front agent with three partner networks as tools.</td></tr>
+            <tr><td>Browser execution</td><td><code>runtime/</code> runs the network in the page; the chat boots from <code>site.js</code>.</td></tr>
+            <tr><td>Pluggable inference</td><td><code>llm_router</code> names a default router; ⚙ AI model settings takes the visitor's own endpoint, model and key. The key stays in this origin's storage and goes only to that endpoint.</td></tr>
+            <tr><td>Web publication</td><td><code>agent-manifest.json</code>, <code>&lt;network&gt;.network.json</code>, <code>links.json</code>, <code>agent-mcp.json</code>, <code>.well-known/nsdeploy*.json</code>, all served with CORS.</td></tr>
+            <tr><td>Trust boundary</td><td>Consent card before any contact; the private record behind allow rules; the peer's code runs on the peer's origin; an unvalidated network fails closed with the error shown.</td></tr>
+            <tr><td>Private context (sly_data)</td><td>Deny by default. Three fields pass — <code>needs_escort</code>, <code>allergy_flags</code>, <code>mobility</code> — and the drawer shows every withheld field by name.</td></tr>
+            <tr><td>Observable execution</td><td>“What leaves this page” lists each request, its exact body, the answer, and both hashes.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="limits-h">
+        <h2 id="limits-h">Limits, stated plainly</h2>
+        <ul class="small">
+          <li>Static hosting only. Nothing here has a server, a database or a login; the approvals are recorded in this browser, not sent to an institution.</li>
+          <li>All data is synthetic. No real hospital, pharmacy, insurer, person or claim is involved.</li>
+          <li>The desk's amounts, deadlines, budget and order come from its own code; a model may only rewrite a card's sentence, and cannot reorder, reprice or approve anything.</li>
+          <li>No write is shared between sites. A peer read cannot change anything, and the desk's approval is a local record with an undo receipt.</li>
+          <li>The clinician's judgment is never modelled: cards carry the institution's own flag and the desk's request asks permission for the professional to proceed, not for a treatment.</li>
+        </ul>
+        <p><a href="./">← back to the desk</a></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap"><p>Hearth · network and conformance · demo data only</p></div>
+    </footer>
+  </body>
+</html>

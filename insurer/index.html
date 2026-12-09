@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Saevit Long-term Care · member record</title>
+    <meta name="description" content="A long-term care benefit record that publishes a read-only agent network: another site's agent may ask how many covered visits remain, and nothing else." />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="site.js"></script>
+    <script type="module" src="site-ui.js"></script>
+  </head>
+  <body style="--accent: #1f6b4a">
+    <header class="site">
+      <div class="wrap site-row">
+        <span class="site-mark"><span class="bar" aria-hidden="true"></span>Saevit Long-term Care</span>
+        <span class="site-role">Benefit record · demo member</span>
+        <nav><a href="../">Hearth desk</a></nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <h1>Covered visits left this year</h1>
+      <p class="lede">
+        This is the member's own view of one long-term care plan. The same record is published
+        to other agent sites as a read action, so a family's desk can ask one question — how
+        much cover is left — without ever receiving a name, a diagnosis or a member number.
+      </p>
+
+      <div class="grid" id="tiles"></div>
+
+      <div class="panel">
+        <h2>What the claim needs</h2>
+        <table class="facts" id="facts"></table>
+        <p class="small" id="as-of"></p>
+      </div>
+
+      <div class="panel">
+        <h2>What this site shares with an agent</h2>
+        <p>
+          One read action, <code>get_benefit_status</code>, listed in
+          <a href="agent-manifest.json">agent-manifest.json</a> and in the network
+          <a href="insurer_desk.network.json">insurer_desk</a>. A caller runs it here, on this
+          origin, in this site's action bridge. It answers with the figures above and the rule
+          version, and changes nothing.
+        </p>
+        <div class="callout">
+          Read-only on purpose. This site has no write action, so no agent can file, change or
+          cancel a claim on it — that stays in the member's own account.
+        </div>
+      </div>
+
+      <section class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Saevit</h2>
+        <p class="small">
+          This page's agent network runs in your browser. It reads the figures above and
+          answers from them. Your messages go to the model provider you choose below.
+        </p>
+        <p id="assistant-status" role="status">Connecting the assistant… The page works without it.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site">
+      <div class="wrap">
+        <p>Demo data. No real plan, member or claim exists here. · <a href="../">Back to the Hearth desk</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

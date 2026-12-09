@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Onnuri Pharmacy · medication review</title>
+    <meta name="description" content="A pharmacy review queue that publishes one read action, so a family's desk can ask what the pharmacist flagged and what she proposes." />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="site.js"></script>
+    <script type="module" src="site-ui.js"></script>
+  </head>
+  <body style="--accent: #a8412a">
+    <header class="site">
+      <div class="wrap site-row">
+        <span class="site-mark"><span class="bar" aria-hidden="true"></span>Onnuri Pharmacy</span>
+        <span class="site-role">Medication review · demo record</span>
+        <nav><a href="../">Hearth desk</a></nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <h1>One prescription is waiting on a family answer</h1>
+      <p class="lede">
+        The hospital's discharge order added a painkiller. The pharmacist's check flags it
+        against a medicine already on the list, and she has a substitute ready — but she
+        cannot act on her own flag. This is the queue item the family's desk sees as today's
+        first card.
+      </p>
+
+      <div class="grid" id="tiles"></div>
+
+      <div class="panel">
+        <h2>The review</h2>
+        <table class="facts" id="facts"></table>
+      </div>
+
+      <div class="panel">
+        <h2>The pharmacist's checks</h2>
+        <table class="facts" id="checks"></table>
+        <div class="callout warn">
+          Nothing here is a medical opinion for the family to act on. The flag and the
+          substitute are the pharmacist's clinical work; the family's answer only lets her
+          proceed or stops her.
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>What this site shares with an agent</h2>
+        <p>
+          One read action, <code>get_review_status</code>, listed in
+          <a href="agent-manifest.json">agent-manifest.json</a> and in the network
+          <a href="pharmacy_desk.network.json">pharmacy_desk</a>. It returns the flag, the
+          substitute, the stock and the rule version — never the family's details.
+        </p>
+        <div class="callout">
+          No write action. Dispensing and the clinical decision stay in the pharmacist's own
+          system.
+        </div>
+      </div>
+
+      <section class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask Onnuri</h2>
+        <p class="small">
+          This page's agent network runs in your browser and reads the review above. Your
+          messages go to the model provider you choose below.
+        </p>
+        <p id="assistant-status" role="status">Connecting the assistant… The page works without it.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site">
+      <div class="wrap">
+        <p>Demo data. No real prescription, patient or pharmacist exists here. · <a href="../">Back to the Hearth desk</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+{
+  "brand": "Onnuri Pharmacy",
+  "networks": [
+    {
+      "name": "pharmacy_desk",
+      "front_man": "pharmacy_desk",
+      "hocon": "./pharmacy_desk.network.json",
+      "description": "One medication review: the pharmacist's flag, her proposed substitute, stock, the price difference and the answer deadline.",
+      "tags": ["agentified-website", "caregiving", "pharmacy"],
+      "sample_queries": [
+        "What did the pharmacist flag, and how serious is it?",
+        "What is the substitute and is it in stock?",
+        "How much cheaper is the substitute?",
+        "When does the family have to answer?",
+        "Change the dose on the prescription for me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This site calls no other site. Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "pharmacy_desk",
+    "front_man": "pharmacy_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#a8412a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "pharmacy_desk",
+        "front_man": "pharmacy_desk",
+        "aliases": ["pharmacy_desk"],
+        "url": "pharmacy_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_review_status"]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "brand": "Hearth",
+  "networks": [
+    {
+      "name": "hearth_desk",
+      "front_man": "hearth_desk",
+      "hocon": "./hearth_desk.network.json",
+      "description": "The family's care desk: today's three decision cards, what each one costs, what happens if it is skipped, and whether it can be undone.",
+      "tags": ["agentified-website", "caregiving", "decision-desk"],
+      "sample_queries": [
+        "What are today's three cards, and why did they win?",
+        "Ask the insurer how many covered visits are left before the year ends.",
+        "Which alerts were folded, and what rule folded them?",
+        "Approve the pharmacist's review for the interaction flag.",
+        "What exactly does the desk send to the hospital when it asks about the scan?",
+        "Book a taxi for her appointment on Thursday."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": ["http://127.0.0.1:8081"],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the hospital, pharmacy and insurer sites listed in allowed_peers, each after the visitor allows that exact request."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hearth_desk",
+    "front_man": "hearth_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#7a2f1e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hearth_desk",
+        "front_man": "hearth_desk",
+        "aliases": ["hearth_desk"],
+        "url": "hearth_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_desk_state", "approve_card", "decline_card", "ask_peer", "undo_approval"]
+  }
+}
