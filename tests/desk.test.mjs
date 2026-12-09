@@ -185,7 +185,7 @@ test("the model prompt carries the shared facts and none of the private record",
   const prompt = wording.promptFor(day.cards[1], "insurer_desk");
   const text = JSON.stringify(prompt.messages);
   assert.ok(text.includes("needs_escort"), "the allowed fact is sent");
-  for (const secret of ["F01.5", "320415", "warfarin", "LTC-2024-0917", "Yeongtong"]) {
+  for (const secret of ["F01.5", "320415", "warfarin", "LTC-2024-0917", "Saemal-gu"]) {
     assert.equal(text.includes(secret), false, `${secret} must not reach the model`);
   }
   assert.equal(prompt.projection.withheld.some((item) => item.field === "diagnosis_code"), true);

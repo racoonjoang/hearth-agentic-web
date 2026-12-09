@@ -1,3 +1,6 @@
 node_modules/
 *.log
 .DS_Store
+
+# the narrated demo video is delivered separately (not in the repository)
+hearth-demo-final.mp4

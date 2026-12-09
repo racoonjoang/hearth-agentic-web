@@ -24,7 +24,7 @@
     },
 
     "link_labels": {
-        "http://127.0.0.1:8080/hearth_desk": "the family's Hearth desk"
+        "https://racoonjoang.github.io/hearth-agentic-web/hearth_desk": "the family's Hearth desk"
     },
 
     "commondefs": {
@@ -92,7 +92,7 @@ How to work:
 {cruse_rules}
 """
             ,"tools": [
-                "http://127.0.0.1:8080/hearth_desk"
+                "https://racoonjoang.github.io/hearth-agentic-web/hearth_desk"
             ]
         }
     ]

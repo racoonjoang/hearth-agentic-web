@@ -26,14 +26,31 @@ All data is synthetic. No real person, hospital, pharmacy, insurer or claim is i
 
 ---
 
+## Live demo
+
+- **Live, keyless: https://racoonjoang.github.io/hearth-agentic-web/**
+- **Two-minute demo video:** `hearth-demo-final.mp4` (1920×1080, English subtitles) —
+  voice-over by the author, no AI voice, no music.
+
+Hosted, the four sites are subpaths of one origin, so the live page runs the same keyless flow
+with the peers same-origin. For the two-origin behaviour (a real consent card naming another
+origin, CORS headers and a cross-origin bridge), run it locally as below.
+
+---
+
 ## Quick start (no key, no account, no build)
 
 ```sh
+node tools/set-origin.mjs --local       # point the four sites back at the two local ports
 node tools/serve.mjs --port 8080        # the desk
 node tools/serve.mjs --port 8081        # the peers, as a second origin
 ```
 
 Open **http://127.0.0.1:8080/?peers=127.0.0.1:8081**
+
+This repository is checked in pointed at its GitHub Pages origin, so the two-port demo starts
+with `set-origin --local` and the hosted copy with `set-origin https://racoonjoang.github.io/hearth-agentic-web`.
+The desk's peer folders are resolved relative to the page, so both layouts work from any subpath.
 
 The `?peers=` switch points the desk at the peer origin. Without it the four sites are
 same-origin (the hosted layout, subpaths of one site); with it they are three separate origins,
@@ -153,6 +170,9 @@ Chromium is installed normally, it runs as-is.
   ```
 
 ## Deploying (GitHub Pages)
+
+Deployed at **https://racoonjoang.github.io/hearth-agentic-web/** — branch `main`, folder `/`.
+To repeat it elsewhere:
 
 ```sh
 node tools/set-origin.mjs https://<user>.github.io/<repo>   # rewrites the peer URLs, rebuilds

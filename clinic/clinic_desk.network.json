@@ -17,7 +17,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://127.0.0.1:8080/hearth_desk": "the family's Hearth desk"
+    "https://racoonjoang.github.io/hearth-agentic-web/hearth_desk": "the family's Hearth desk"
   },
   "commondefs": {
     "replacement_strings": {
@@ -47,7 +47,7 @@
       },
       "instructions": "\nYou are the assistant on the Hanbit Care Hospital website, on the page for one CT appointment at the geriatric day-clinic: the slot, the escort window, the fee and the answer deadline.\n{grounding_rules}\nHow to work:\n- For anything about this appointment, the escort, the fee or the deadline, call website_get_slot_status and answer from it. Call it again in each turn that needs it.\n- For whether the family has arranged the escort, ask hearth_desk. It is the family's own desk, it cannot see this chat, and its answer is a card state, nothing clinical.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
-        "http://127.0.0.1:8080/hearth_desk"
+        "https://racoonjoang.github.io/hearth-agentic-web/hearth_desk"
       ]
     }
   ]

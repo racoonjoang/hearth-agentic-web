@@ -21,7 +21,7 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": ["http://127.0.0.1:8080"],
+  "allowed_peers": ["https://racoonjoang.github.io/hearth-agentic-web"],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
