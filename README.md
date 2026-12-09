@@ -29,7 +29,7 @@ All data is synthetic. No real person, hospital, pharmacy, insurer or claim is i
 ## Live demo
 
 - **Live, keyless: https://racoonjoang.github.io/hearth-agentic-web/**
-- **Two-minute demo video:** `hearth-demo-final.mp4` (1920×1080, English subtitles) —
+- **Demo video:** `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles) —
   voice-over by the author, no AI voice, no music.
 
 Hosted, the four sites are subpaths of one origin, so the live page runs the same keyless flow

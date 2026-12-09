@@ -97,7 +97,7 @@ the demo clock is frozen at 9 December 2026 so every reviewer reads the same day
 
 - Live: https://racoonjoang.github.io/hearth-agentic-web/
 - Repository: https://github.com/racoonjoang/hearth-agentic-web
-- Video: `hearth-demo-final.mp4` (2:00, 1920×1080, English subtitles)
+- Video: `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles)
 - Network page for reviewers: https://racoonjoang.github.io/hearth-agentic-web/network.html
 
 ### Numbers to re-check before submitting
