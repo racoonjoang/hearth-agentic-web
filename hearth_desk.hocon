@@ -30,9 +30,9 @@
     },
 
     "link_labels": {
-        "https://racoonjoang.github.io/hearth-agentic-web/clinic/clinic_desk": "Hanbit Care Hospital",
-        "https://racoonjoang.github.io/hearth-agentic-web/pharmacy/pharmacy_desk": "Onnuri Pharmacy",
-        "https://racoonjoang.github.io/hearth-agentic-web/insurer/insurer_desk": "Saevit Long-term Care"
+        "https://hanbit-hearth.netlify.app/clinic_desk": "Hanbit Care Hospital",
+        "https://onnuri-hearth.netlify.app/pharmacy_desk": "Onnuri Pharmacy",
+        "https://saevit-hearth.netlify.app/insurer_desk": "Saevit Long-term Care"
     },
 
     "commondefs": {
@@ -102,9 +102,9 @@ How to work:
 {cruse_rules}
 """,
             "tools": [
-                "https://racoonjoang.github.io/hearth-agentic-web/clinic/clinic_desk",
-                "https://racoonjoang.github.io/hearth-agentic-web/pharmacy/pharmacy_desk",
-                "https://racoonjoang.github.io/hearth-agentic-web/insurer/insurer_desk"
+                "https://hanbit-hearth.netlify.app/clinic_desk",
+                "https://onnuri-hearth.netlify.app/pharmacy_desk",
+                "https://saevit-hearth.netlify.app/insurer_desk"
             ]
         }
     ]

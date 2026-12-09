@@ -6,7 +6,28 @@ browser — not a flag in this repository — enforces the boundary between the 
 each institution.
 
 This branch (`multi-origin`) contains everything needed for that, tested locally with four
-servers on four ports, which are four origins to a browser.
+servers on four ports, which are four origins to a browser — and now deployed that way:
+
+| Site | Live address |
+| --- | --- |
+| Hearth desk | https://racoonjoang.github.io/hearth-agentic-web/ |
+| Hanbit Care Hospital | https://hanbit-hearth.netlify.app/ |
+| Onnuri Pharmacy | https://onnuri-hearth.netlify.app/ |
+| Saevit Long-term Care | https://saevit-hearth.netlify.app/ |
+
+The three institutions are three separate Netlify sites under one free Netlify account, so a
+browser treats each as a different origin from the desk and from each other. The desk stayed on
+GitHub Pages.
+
+### Two things a file drop on Netlify needs
+
+- **A dropped version starts private.** Visitors get `401` until *Make public* is pressed on the
+  site's share panel. The three sites are public now; a re-drop does not change that.
+- **Netlify drops folders whose name starts with a dot.** `.well-known/` therefore never arrives,
+  so `tools/set-origins.mjs --stage` also writes `wellknown/nsdeploy.json` and
+  `wellknown/nsdeploy-agent.json` plus a `_redirects` file that answers `/.well-known/…` from
+  them. Verified with `curl -I https://onnuri-hearth.netlify.app/.well-known/nsdeploy.json` →
+  `200`, `access-control-allow-origin: *`.
 
 ## What changed
 
@@ -17,6 +38,7 @@ servers on four ports, which are four origins to a browser.
 | `clinic/hearth-origin.js` | where the desk lives, for the clinic page's backwards link |
 | `clinic/site-ui.js` | uses that config instead of assuming `../` |
 | `tools/set-origins.mjs` | writes all of the above, plus each `.hocon` peer URL and each manifest's `allowed_peers`, then rebuilds |
+| `desk/peer-links.js` | points the desk's own "four sites" links at a peer's own host when it has one |
 | `tools/verify-multi-origin.mjs` | four servers, one per site, and 16 browser checks across the boundaries |
 
 Nothing changes for the shipped layout: with `--github` the two config modules hold `""`, the
@@ -49,7 +71,7 @@ and allows framing. Only the three institutions need new hosts. Any static host 
 sites (subdomains) works; one free account is enough, and one account's three sites are three
 origins.
 
-1. **Stage the four folders** (after the real URLs are known — see step 3):
+1. **Stage the four folders** (the URLs are known — the three Netlify sites exist):
 
    ```sh
    node tools/set-origins.mjs \
@@ -61,13 +83,14 @@ origins.
    ```
 
    Each folder is a complete static site, with a `_headers` file for the CORS headers GitHub
-   Pages sends itself and Netlify/Cloudflare Pages do not.
+   Pages sends itself and Netlify/Cloudflare Pages do not, and a `_redirects` file for the two
+   discovery files (above).
 
-2. **Create the three sites.** On Netlify: *Add new site → Deploy manually*, then drag
+2. **Create the sites.** On Netlify: *Add new site → Deploy manually*, then drag
    `dist/multi-origin/clinic`, `…/pharmacy`, `…/insurer` onto their own drop zone. On
    Cloudflare Pages: *Create a project → Direct upload* and upload the same three folders.
-   (Netlify and Cloudflare both need a free account and an email confirmation; that step is the
-   account holder's.)
+   Done for the three sites above: each was dropped as a folder zipped at its root, then
+   *Make public*, then renamed to `hanbit-hearth` / `onnuri-hearth` / `saevit-hearth`.
 
 3. **Read the three URLs** the host gives you (`*.netlify.app` or `*.pages.dev`), then repeat
    step 1 with those URLs and upload the regenerated folders once more — the URLs are baked into
@@ -87,15 +110,18 @@ origins.
 5. **Commit the result** on this branch, then merge into `main` only after `verify-live.py`
    passes against the new origins.
 
-## What no free host does without an account
+## How the host account was obtained
 
-Checked on this machine: no hosting CLI or token is present (`netlify`, `vercel`, `wrangler`,
-`surge` are all absent), and the GitHub token available here cannot create repositories or call
-the Pages API. Free static hosts that accept a deploy without any account were also checked —
-`raw.githack.com` and `rawcdn.githack.com` serve this repository's pages as `text/html` with
-`Access-Control-Allow-Origin: *` and need no signup, but they are two hosts, so at most two of
-the three institutions could sit on an origin of their own, which would make the demo's claim
-half true. `cdn.jsdelivr.net` and `cdn.statically.io` serve `.html` as `text/plain`, so a page
-cannot run from them.
+Checked earlier on this machine: no hosting CLI or token was present (`netlify`, `vercel`,
+`wrangler`, `surge` are all absent), and the GitHub token available here cannot create
+repositories or call the Pages API. Free static hosts that accept a deploy without any account
+were also checked — `raw.githack.com` and `rawcdn.githack.com` serve this repository's pages as
+`text/html` with `Access-Control-Allow-Origin: *` and need no signup, but they are two hosts, so
+at most two of the three institutions could sit on an origin of their own, which would make the
+demo's claim half true. `cdn.jsdelivr.net` and `cdn.statically.io` serve `.html` as `text/plain`,
+so a page cannot run from them.
 
-So the remaining step is a person signing in to one free host — not a code change.
+`app.netlify.com` was then signed in with the owner's Google account (`Continue with Google`),
+which created the free team `songcangjae`; the three sites above were dropped, made public and
+renamed inside that team. A re-deploy therefore needs that same Google session, not a new
+account.

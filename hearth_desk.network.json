@@ -18,9 +18,9 @@
     "version": 1
   },
   "link_labels": {
-    "https://racoonjoang.github.io/hearth-agentic-web/clinic/clinic_desk": "Hanbit Care Hospital",
-    "https://racoonjoang.github.io/hearth-agentic-web/pharmacy/pharmacy_desk": "Onnuri Pharmacy",
-    "https://racoonjoang.github.io/hearth-agentic-web/insurer/insurer_desk": "Saevit Long-term Care"
+    "https://hanbit-hearth.netlify.app/clinic_desk": "Hanbit Care Hospital",
+    "https://onnuri-hearth.netlify.app/pharmacy_desk": "Onnuri Pharmacy",
+    "https://saevit-hearth.netlify.app/insurer_desk": "Saevit Long-term Care"
   },
   "commondefs": {
     "replacement_strings": {
@@ -50,9 +50,9 @@
       },
       "instructions": "\nYou are the assistant on the Hearth website: a caregiver's decision desk that turns a day of care alerts into at most three cards.\n{grounding_rules}\nHow to work:\n- For anything about today's cards, the folded alerts, a card's cost, deadline or undo window, call website_get_desk_state first and answer from it. Call it again in each turn that needs it: the visitor can also use the page.\n- To run a decision, call website_approve_card with the card id and the version from that read. It refuses a card that is already decided, past its deadline, or missing the peer check it needs; pass the refusal on and say which button on the page completes it.\n- To ask an institution, call website_ask_peer with the card id. The visitor sees the destination, the request and every field that leaves the page, and decides.\n- Clinic questions (the 12 December CT slot, the escort window, the ward's deadline): call clinic_clinic_desk. Medication review (the flagged interaction, the substitute, its stock): call pharmacy_pharmacy_desk. Cover, claims and the premium: call insurer_insurer_desk.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
-        "https://racoonjoang.github.io/hearth-agentic-web/clinic/clinic_desk",
-        "https://racoonjoang.github.io/hearth-agentic-web/pharmacy/pharmacy_desk",
-        "https://racoonjoang.github.io/hearth-agentic-web/insurer/insurer_desk"
+        "https://hanbit-hearth.netlify.app/clinic_desk",
+        "https://onnuri-hearth.netlify.app/pharmacy_desk",
+        "https://saevit-hearth.netlify.app/insurer_desk"
       ]
     }
   ]

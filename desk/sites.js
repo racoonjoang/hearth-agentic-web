@@ -8,7 +8,7 @@
 // the manifest fetch, the framed bridge and the caller check run across a real origin
 // boundary. Run `node tools/set-origins.mjs --help` for the layouts this tool writes.
 export const PEER_ORIGINS = {
-  clinic: "",
-  pharmacy: "",
-  insurer: "",
+  clinic: "https://hanbit-hearth.netlify.app/",
+  pharmacy: "https://onnuri-hearth.netlify.app/",
+  insurer: "https://saevit-hearth.netlify.app/",
 };

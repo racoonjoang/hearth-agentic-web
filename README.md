@@ -381,10 +381,15 @@ git remote add origin https://github.com/<user>/<repo>.git && git push -u origin
 
 - GitHub Pages sends `Access-Control-Allow-Origin: *`, so a peer's manifest, network and bridge
   are readable from the desk, and `bridge/` is framable. Nothing else is needed.
-- Hosted, the four sites are subpaths of one origin, so the **runtime** skips its consent card
-  for a same-origin peer; the desk's **own** consent card always appears, and the desk never
-  contacts anything without it. For the two-origin behaviour in production, serve `clinic/`,
-  `pharmacy/` and `insurer/` from their own host and run `set-origin` with that origin.
+- Hosted on GitHub Pages alone, the four sites are subpaths of one origin, so the **runtime**
+  skips its consent card for a same-origin peer; the desk's **own** consent card always appears,
+  and the desk never contacts anything without it.
+- **Deployed, the three institutions have their own hosts**, so the runtime's card appears too:
+  the clinic at https://hanbit-hearth.netlify.app/, the pharmacy at
+  https://onnuri-hearth.netlify.app/, the insurer at https://saevit-hearth.netlify.app/, each a
+  separate Netlify site with the desk still on GitHub Pages. `desk/sites.js` carries those three
+  origins, and `node tools/set-origins.mjs --github` puts the repository back to the subpath
+  layout if you want the single-origin version.
 - Set a restrictive CSP later if wanted; the runtime works with Trusted Types. Run
   `verify.mjs` again after the first deploy.
 - Keep the site up until **18 January 2027, 17:00 PT** (the challenge's grading window).

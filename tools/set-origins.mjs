@@ -178,6 +178,20 @@ if (stageDir) {
       await cp(path.join(ROOT, site === "desk" ? "." : site, entry), path.join(dir, entry), { recursive: true }).catch(() => {});
     }
     await writeFile(path.join(dir, "_headers"), headers(`${site === "desk" ? "hearth" : site}_desk`), "utf8");
+    // Netlify drops folders whose name starts with a dot from a dropped bundle, so the two
+    // discovery files are published a second time under a plain folder, with _redirects
+    // answering /.well-known/… where GitHub Pages serves the real files.
+    await mkdir(path.join(dir, "wellknown"), { recursive: true });
+    for (const name of ["nsdeploy.json", "nsdeploy-agent.json"]) {
+      await cp(path.join(ROOT, site === "desk" ? "." : site, ".well-known", name), path.join(dir, "wellknown", name)).catch(() => {});
+    }
+    await writeFile(
+      path.join(dir, "_redirects"),
+      `/.well-known/nsdeploy.json        /wellknown/nsdeploy.json        200
+/.well-known/nsdeploy-agent.json  /wellknown/nsdeploy-agent.json  200
+`,
+      "utf8"
+    );
     console.log(`staged ${path.relative(ROOT, dir)}/`);
   }
   console.log(`\nFour folders under ${path.relative(ROOT, out)}/ — each one is a complete site.`);
