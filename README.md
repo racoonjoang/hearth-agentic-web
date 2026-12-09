@@ -125,7 +125,7 @@ Each peer site is a complete agentic website on its own: `agent-manifest.json`, 
 network, a bridge that shares exactly one read, `site-actions.js`, `site.js`, `runtime/`,
 `links.json`, `agent-mcp.json` and `.well-known/nsdeploy*.json`.
 
-## Open web: four origins that find each other
+## Open web: four sites that find each other
 
 ### What discovery looks like
 
@@ -246,6 +246,12 @@ fails without CORS, the bridge frame is a different origin, and `callerOrigins` 
 the callee. The log above came from that mode. The same check runs on the hosted subpath layout
 too (`tools/verify.mjs` exercises both), and both paths go through the same code.
 
+The private record is demo data held in this page, and the allow rules that decide what leaves
+run in this page's code, because there is no server to run them. That is a prototype's
+boundary, not a deployment's: with a real institution, the same projection belongs on the
+institution's side, and the peak value in this repository is that the rules are one named table
+(`desk/sly.js`) rather than scattered `if`s.
+
 ### Private context (sly_data)
 
 Deny by default, and the rules are per destination network, not per page. Only three fields
@@ -263,7 +269,7 @@ and a unit test fails if any private value appears in it.
 export SKILL_DIR=../agentic-web-ref/skills/agentify-website   # the official skill, cloned
 ./tools/build.sh                       # build + --check all four networks
 node --test "tests/*.test.mjs"         # 20 tests over the desk's decisions
-PORT=8280 node tools/verify.mjs        # 32 browser checks in a real Chromium
+PORT=8280 node tools/verify.mjs        # 33 browser checks in a real Chromium
 node tools/discovery-log.mjs           # a real discovery + call log, written to tools/discovery-log.txt
 ```
 
@@ -271,7 +277,7 @@ Results at the time of writing:
 
 - `tools/build.sh` — **OK** for all four networks (no warnings, no stale files, bridges written).
 - `node --test` — **20/20 pass**.
-- `tools/verify.mjs` — **32/32 pass**, no console error and no page error on any of the five
+- `tools/verify.mjs` — **33/33 pass**, no console error and no page error on any of the five
   pages; screenshots in `tools/screens/`.
 
 ### Deterministic rules, proved without a model
@@ -357,7 +363,9 @@ or Cloudflare Pages, use the header snippet in the skill's `references/bundle_an
   and permission are code.
 - **Frozen clock.** The desk reads the day at **9 December 2026, 15:20 KST** so the demo says the
   same thing whenever a reviewer opens it. `desk/app-clock.js` is the only place to change.
-- **Synthetic data.** The 41 alerts, the person, the institutions and the amounts are invented.
+- **Synthetic data.** The 41 alerts, the person, the institutions and the amounts are invented,
+  and the private record exists only in this page's storage. The allow rules that filter it run
+  in the page, not in a server, because there is no server here.
 - **No compliance claim.** Nothing here is certified, audited or approved under any health-data
   regulation (HIPAA, GDPR, ISO 27001, SOC 2, or Korea's PIPA). The privacy properties described
   above are what the code does with invented records, not a legal claim.

@@ -1,4 +1,4 @@
-32/32 checks passed
+33/33 checks passed
 
 PASS  the page titles the day — 
           41 care alerts arrived yesterday.
@@ -15,11 +15,11 @@ PASS  no error recorded at load
 PASS  the consent card names the site and origin
 PASS  the consent card shows the request
 PASS  the consent card lists what leaves
-PASS  the pharmacy answered from its own bridge —  Onnuri Pharmacy answered · 10 Dec, 05:11 KST PrescriptionRX-88213Review statusFlagged by the pharmacist · waiting for t
+PASS  the pharmacy answered from its own bridge —  Onnuri Pharmacy answered · 10 Dec, 05:17 KST PrescriptionRX-88213Review statusFlagged by the pharmacist · waiting for t
 PASS  the answer names the network it came from
 PASS  approving without the insurer's answer is refused with a reason — The claim amount comes from Saevit's own record, not from this page. Ask Saevit first, then approve with its answer attached.
 PASS  the approve dialog repeats the cost and the undo window
-PASS  the approval writes a hash receipt —  Approved · 10 Dec, 05:11 KST receipt eac9-0caa-c792 · fe0921be570990750aef… Rec
+PASS  the approval writes a hash receipt —  Approved · 10 Dec, 05:17 KST receipt ee40-89bc-370e · 908755477041ab191a01… Rec
 PASS  the receipt offers undo inside 24 hours
 PASS  approving the escort without the ward's answer is refused — The ward may have changed the slot. Ask Hanbit Clinic first, so the confirmation names a slot that still exists.
 PASS  undo writes a second, reversal receipt — 2 → 3
@@ -27,11 +27,17 @@ PASS  a reversal is marked
 PASS  the field table marks kept fields
 PASS  the ledger logs what left, with the withheld fields
 PASS  the ledger names the withheld fields
+PASS  the reviewer's path points at the three things worth trying — 
+          Reviewer's path
+          1 · what leaves this page
+          2 · try card 2 before asking Saevit — it is refused
+          3 · ask Saevit, approve, then undo
+        
 PASS  no private value reached a peer request
 PASS  the mobile layout does not scroll sideways — 0px
 PASS  the clinic page calls the family's desk and gets an answer —  The family's desk answered Escort confirmedNot yet Cards open3 of 3 As of9 Dec 2026, 15:20 KST Public card states only.
 PASS  the pharmacy page renders its record — 13 rows
 PASS  the insurer page renders its record — 10 rows
-PASS  same-origin subpaths work too (the hosted layout) —  Onnuri Pharmacy answered · 10 Dec, 05:11 KST PrescriptionRX-88213Review statusFlagged by the pharma
+PASS  same-origin subpaths work too (the hosted layout) —  Onnuri Pharmacy answered · 10 Dec, 05:17 KST PrescriptionRX-88213Review statusFlagged by the pharma
 PASS  the clinic page finds the desk without the ?hearth switch
 PASS  no console error and no page error anywhere

@@ -167,12 +167,14 @@ try {
   check("the ledger logs what left, with the withheld fields", (await page.locator("#ledger .entry").count()) >= 3);
   const ledgerText = (await page.textContent("#ledger")).replace(/\s+/g, " ");
   check("the ledger names the withheld fields", ledgerText.includes("diagnosis_code") && ledgerText.includes("resident_registration_number"));
+  check("the reviewer's path points at the three things worth trying", (await page.locator(".path a").count()) === 3, await page.textContent(".path"));
   check(
     "no private value reached a peer request",
     !(await page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem("hearth.sly.ledger.v1") || "[]")))).includes("F01.5")
   );
 
   await page.screenshot({ path: path.join(SHOTS, "desktop-full.png"), fullPage: true });
+  await page.locator(".ba").screenshot({ path: path.join(SHOTS, "first-screen-41-to-3.png") });
   await page.locator("#cards").screenshot({ path: path.join(SHOTS, "desktop-cards.png") });
   await page.locator("#privacy").screenshot({ path: path.join(SHOTS, "desktop-privacy.png") });
 

@@ -25,10 +25,15 @@ costs now and what is at stake, what happens if it is skipped, and whether it ca
 
 ### Technological Implementation
 
-**4 agent networks are published, not one, each on its own origin.** `hearth_desk` is the desk;
-`clinic_desk`, `pharmacy_desk` and `insurer_desk` are separate sites with their own manifest,
-resolved network, action bridge and browser runtime. Each exposes exactly one read action and no
-write. Discovery needs one known thing — the other site's URL:
+**4 agent networks are published, not one.** `hearth_desk` is the desk; `clinic_desk`,
+`pharmacy_desk` and `insurer_desk` are four separately built sites, each publishing its own
+manifest, resolved network, action bridge and browser runtime, and sharing no application code.
+Each exposes exactly one read action and no write. Whether the browser treats them as separate
+origins depends on where they are served: the live GitHub Pages copy serves them as subpaths of
+one origin, which is a hosting convenience, and the default local run serves the peers on a
+second port so CORS, the cross-origin frame and the caller-origin check all execute for real.
+The discovery log below was captured in that two-origin run. Discovery needs one known thing —
+the other site's URL:
 
 ```text
 hearth_desk → GET /pharmacy/agent-manifest.json          (network name matched exactly)
@@ -58,16 +63,16 @@ withheld   diagnosis_code, diagnosis_text, resident_registration_number, medicat
 answered   pharmacy_desk on its own origin · network sha256 2e34274971f7… · answer sha256 1d484001dd47…
 ```
 
-This is the Worldwide Agentic Web MVP 0.3 shape rather than a private convention: a Neuro-SAN
-style network per site (`<network>.network.json`), published at discoverable paths
-(`agent-manifest.json`, `links.json`, `agent-mcp.json`, `.well-known/nsdeploy*.json`) with CORS,
-and a trust boundary the callee enforces (`callerOrigins`, schema validation, read-only). What
-the profile buys is that the same artifact can be read by a browser runtime, by another site's
-caller or by an MCP facade, and none of those needs the others to share a server. The four
-origins are four published sites, not one server pretending: hosted, they are subpaths of a
-single GitHub Pages site (a hosting convenience), so the two-origin mode is the default local
-run (`?peers=`), and the log above comes from that mode, where the browser itself enforces CORS,
-the cross-origin frame and the caller check.
+This follows the Worldwide Agentic Web MVP 0.3 profile shipped with the challenge — the
+reference spec that describes a site publishing what it can do, not a W3C standard — rather than
+a private convention: a Neuro-SAN style network per site (`<network>.network.json`), published
+at discoverable paths (`agent-manifest.json`, `links.json`, `agent-mcp.json`,
+`.well-known/nsdeploy*.json`) with CORS, and a trust boundary the callee enforces
+(`callerOrigins`, schema validation, read-only). What the profile buys is that the same artifact
+can be read by a browser runtime, by another site's caller or by an MCP facade, and none of
+those needs the others to share a server. None of the four is a copy of another: each has its
+own network definition, bridge and allow rules, and the callee — never the caller — decides
+whether to answer.
 
 Because none of that needs a model, **the whole demonstration runs with no API key**: 41 alerts
 → 3 cards, three peer reads, approvals, receipts, undo and the privacy drawer. With a visitor's
@@ -80,7 +85,7 @@ reads the same log 41 ways, one clock reading per alert's arrival time. At every
 alerts are accounted for exactly once (3 cards + 38 explained folds); every high-safety alert is
 card 1 or a repeat folded into it — **164 checks, 0 safety alerts missed**; the budget never
 exceeds three non-safety cards and safety never spends it; and the compiled day is byte-identical
-even with a model key saved. **20/20 unit tests, 32/32 browser checks, `build_network.mjs
+even with a model key saved. **20/20 unit tests, 33/33 browser checks, `build_network.mjs
 --check` OK on all four networks.**
 
 Trust boundary: a consent card names the destination origin, the purpose, the exact request and
@@ -97,7 +102,7 @@ say so instead of offering a button.
 
 ### Design
 
-**1 comparison on the first screen: 41 → 3.** Under the headline, the two days sit side by side
+**1 comparison on the first screen.** 41 → 3. Under the headline, the two days sit side by side
 — 41 alerts with the four senders that produced them (12 · 9 · 9 · 11), and 3 decisions with the
 safety card named outside the budget. Beneath them, one cell per alert: 41 cells, three in lane
 colours, 38 in grey. The compression is a shape before it is a sentence, and every number in it
@@ -108,13 +113,16 @@ close. Each card carries the same four headings in the same order, so the second
 faster than the first. Cards are ordered by a score printed on the card itself, and a safety card
 visibly "jumped the queue".
 
-**38 folded alerts stay on the page**, each with the rule that folded it — a repeat, an
+**38 folded alerts stay on the page.** Each keeps the rule that folded it — a repeat, an
 institution still working, information only, or "over budget, first in line tomorrow". Folding
 is visible, never silent.
 
-**1 drawer shows what left**: the private record on one side, every outbound request with its
-literal body on the other, withheld fields named. The demo's most-used screen is not the card —
-it is the moment a caregiver sees that her mother's diagnosis was never in the request.
+**1 drawer shows what left.** The private record on one side, every outbound request with its
+literal body on the other, withheld fields named. The most revealing screen in the demo is not
+the card — it is the moment a caregiver sees that her mother's diagnosis was never in the
+request. (In this prototype the record itself lives in the page's own browser storage and the
+allow rules run in that page, because there is no server; a deployment moves the same projection
+to the institution side.)
 
 ### Potential Impact
 
@@ -127,7 +135,8 @@ What is lost is not information — it is the family's attention, plus claims th
 nobody answered in time.
 
 Hearth measures the change in the units the caregiver feels: **41 alerts → 3 decisions a day**,
-one 40-second card instead of five phone calls, and a claim window that cannot quietly close.
+one four-part card built to be read in under a minute where five separate calls used to be, and
+a claim deadline surfaced before it expires instead of being discovered after.
 The same shape generalises to any family coordinating several institutions on one person's
 behalf — disability services, rehabilitation, hospice — without changing the engine.
 
@@ -143,12 +152,39 @@ The non-obvious part is the refusal: approving the claim before the insurer conf
 is blocked with a reason, because an assistant that can be talked into an unfounded claim is a
 liability, not a help.
 
-### What is not built yet
+### Current scope and next steps
 
-No server, so approvals are recorded in the browser and clearly labelled as such; no shared
-writes (dispensing, filing, booking all stay with the institutions); synthetic data throughout;
-the demo clock is frozen at 9 December 2026 so every reviewer reads the same day; no regulatory
-certification of any kind.
+**What runs today.** One static site, four published networks, 41 synthetic alerts and three
+cards, a real cross-site read through the peer's own bridge, hash receipts and a 24-hour undo.
+Approvals are recorded in the browser and labelled as such, every institution's writes
+(dispensing, filing, booking) stay with that institution, and the demo clock is frozen at
+9 December 2026 so every reviewer reads the same day. The private record is synthetic and lives
+in this page; the allow rules run in the page, because the prototype has no server. No
+regulatory certification of any kind is claimed.
+
+**Next.** Write-back with each institution's own confirmation window (the runtime supports it;
+the payment, dispensing and booking acknowledgements this prototype does not), the same allow
+rules enforced server-side, receipts notarised by a third party instead of a local hash, a
+study with family caregivers on whether three cards is the right budget, and two more origins
+of a different kind — a home-care scheduler and a municipal service — to show the engine does
+not depend on these three institutions.
+
+### Screenshots to upload (already captured, in `tools/screens/`)
+
+1. `first-screen-41-to-3.png` — the strip under the headline: 41 alerts against 3 decisions,
+   with one cell per alert.
+2. `desktop-consent.png` — the consent card naming another origin, the request and the fields
+   that leave.
+3. `desktop-privacy.png` — the drawer: the private record on the left, the exact outbound body
+   on the right, the withheld fields by name.
+4. `desktop-cards.png` — the three cards, each with who, cost, if-skipped, reversible and the
+   score that ranked it.
+5. `clinic-handoff.png` — the hospital's page reading the family's desk (the link backwards).
+6. `mobile-top.png` — the same desk at 390 px, with no sideways scroll.
+
+The discovery diagram is drawn twice: in the repository README (Mermaid) and on
+https://racoonjoang.github.io/hearth-agentic-web/network.html, which also carries the real
+call log.
 
 ### Links
 
@@ -156,8 +192,8 @@ certification of any kind.
 - Repository: https://github.com/racoonjoang/hearth-agentic-web
 - Network and conformance page for reviewers: https://racoonjoang.github.io/hearth-agentic-web/network.html
 - Video: `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles)
-- Discovery log: `tools/discovery-log.txt` in the repository (regenerate with `node tools/discovery-log.mjs`)
-- Screenshots: `tools/screens/` in the repository
+- Discovery log: `tools/discovery-log.txt` (regenerate with `node tools/discovery-log.mjs`)
+- Screenshots: `tools/screens/` — the six files listed above
 
 ### Source for the two outside figures
 
