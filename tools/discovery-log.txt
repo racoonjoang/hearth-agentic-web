@@ -1,5 +1,5 @@
 Hearth — discovery and call log (real run, four deployed origins)
-captured 2026-12-10T02:15:14.037Z
+captured 2026-12-10T02:22:37.505Z
 desk https://racoonjoang.github.io/hearth-agentic-web/ · clinic https://hanbit-hearth.netlify.app/ · pharmacy https://onnuri-hearth.netlify.app/ · insurer https://saevit-hearth.netlify.app/
 
 1. What each origin publishes, read without any prior knowledge
@@ -13,14 +13,14 @@ insurer       HTTP 200    HTTP 200  *    insurer_desk   insurer_desk   1     3ee
   GET https://onnuri-hearth.netlify.app/agent-manifest.json → HTTP 200 · application/json · CORS *
   GET https://onnuri-hearth.netlify.app/pharmacy_desk.network.json → HTTP 200 · application/json · CORS *
   GET https://onnuri-hearth.netlify.app/bridge/action-bridge.html → HTTP 200 · text/html; charset=UTF-8 · CORS (none)
-  GET https://onnuri-hearth.netlify.app/.netlify/scripts/hud?variant=public → HTTP 200 · application/javascript; charset=utf-8 · CORS (none)
   GET https://onnuri-hearth.netlify.app/runtime/action-bridge.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
+  GET https://onnuri-hearth.netlify.app/.netlify/scripts/hud?variant=public → HTTP 200 · application/javascript; charset=utf-8 · CORS (none)
   GET https://onnuri-hearth.netlify.app/runtime/action-transport.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
-  GET https://onnuri-hearth.netlify.app/runtime/discovered-actions.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
-  GET https://onnuri-hearth.netlify.app/runtime/form-actions.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
   GET https://onnuri-hearth.netlify.app/runtime/actions.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
-  GET https://onnuri-hearth.netlify.app/runtime/web-crypto.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
+  GET https://onnuri-hearth.netlify.app/runtime/form-actions.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
+  GET https://onnuri-hearth.netlify.app/runtime/discovered-actions.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
   GET https://onnuri-hearth.netlify.app/runtime/trusted-types.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
+  GET https://onnuri-hearth.netlify.app/runtime/web-crypto.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
   GET https://onnuri-hearth.netlify.app/bridge/agent-manifest.json → HTTP 200 · application/json · CORS (none)
   GET https://onnuri-hearth.netlify.app/bridge/bridge-actions.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
   GET https://onnuri-hearth.netlify.app/site-data.js → HTTP 200 · application/javascript; charset=UTF-8 · CORS (none)
@@ -34,8 +34,8 @@ insurer       HTTP 200    HTTP 200  *    insurer_desk   insurer_desk   1     3ee
   definition:    sha256 2e34274971f7035ee4f73b32c77f8e77f48a78f0e3c9933ecd51ff45f3cba4ff
   answer:        {"prescription":"RX-88213","review_status":"Flagged by the pharmacist · waiting for the family's go-ahead","interaction":"The new painkiller (ibuprofen 400 mg) with the blood thinner already on the list (warfarin 2 mg): bleeding risk, high severity, drug check v4.2","proposed_substitute":"Acetaminophen 500 mg, three times a day as written on the order","in_stock":true,"price_difference_krw":-2400,"cutoff":"2026-12-10T12:00:00+09:00","rule":"Drug interaction check v4.2","as_of":"2026-12-09T09:55:00+09:00","note":"The pharmacist cannot act on her own flag. The family's approval lets her run her own review and dispense the substitute; the clinical judgment stays with her."}
   answer hash:   sha256 1d484001dd474d471a0ae365d82b885e39ed12942d6384e7fdfd8a5f258d32ca
-  round trip:    1907 ms from the click to the rendered answer (consent card included)
+  round trip:    893 ms from the click to the rendered answer (consent card included)
 
 4. The same answer text the card shows
-  Onnuri Pharmacy answered · 10 Dec, 11:15 KST PrescriptionRX-88213Review statusFlagged by the pharmacist · waiting for the family's go-aheadFlagged interactionThe new painkiller (ibuprofen 400 mg) with the blood thinner already on the list (warfarin 2 mg): bleeding risk, high severity, drug check v4.2Proposed substituteAcetaminophen 500 mg, three times a day as written on the order 6 more fields from Onnuri PharmacyIn stockYesPrice difference-₩2,400Answer needed by10 Dec 2026, 12:00 KSTRule versionDrug interaction check v4.2As of9 Dec 2026, 09:55 KSTNoteThe pharmacist cannot act on her own flag. The family's approval lets her run her own review and dispense the substitute; the clinical judgment stays with her. Read from pharmacy_desk on its own origin · network hash 2e34274971 · answer 1d484001dd
+  Onnuri Pharmacy answered · 10 Dec, 11:22 KST PrescriptionRX-88213Review statusFlagged by the pharmacist · waiting for the family's go-aheadFlagged interactionThe new painkiller (ibuprofen 400 mg) with the blood thinner already on the list (warfarin 2 mg): bleeding risk, high severity, drug check v4.2Proposed substituteAcetaminophen 500 mg, three times a day as written on the order 6 more fields from Onnuri PharmacyIn stockYesPrice difference-₩2,400Answer needed by10 Dec 2026, 12:00 KSTRule versionDrug interaction check v4.2As of9 Dec 2026, 09:55 KSTNoteThe pharmacist cannot act on her own flag. The family's approval lets her run her own review and dispense the substitute; the clinical judgment stays with her. Read from pharmacy_desk on its own origin · network hash 2e34274971 · answer 1d484001dd
 

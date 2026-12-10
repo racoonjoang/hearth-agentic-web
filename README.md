@@ -252,7 +252,7 @@ withheld diagnosis_code, diagnosis_text, resident_registration_number, medicatio
          home_address, phone, insurance_member_id
 answered pharmacy_desk on https://onnuri-hearth.netlify.app
 network  sha256 2e34274971f7…cba4ff      answer sha256 1d484001dd47…8d32ca
-         round trip 1.9 s from the click to the rendered answer, consent card included
+         round trip 0.9 s from the click to the rendered answer, consent card included
 ```
 
 The four steps in code:
@@ -337,7 +337,7 @@ Results at the time of writing:
 - `node --test` — **20/20 pass**.
 - `tools/verify.mjs` — **34/34 pass**, no console error and no page error on any of the five
   pages; screenshots in `tools/screens/`.
-- `verify-live.py` — **55/55 pass** against the deployment: five pages, the published discovery
+- `verify-live.py` — **66/66 pass** against the deployment: five pages, the published discovery
   and network files, and each institution's own host (page, manifest with CORS, network,
   `.well-known`, bridge).
 

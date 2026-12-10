@@ -89,7 +89,7 @@ reads the same log 41 ways, one clock reading per alert's arrival time. At every
 alerts are accounted for exactly once (3 cards + 38 explained folds); every high-safety alert is
 card 1 or a repeat folded into it — **164 checks, 0 safety alerts missed**; the budget never
 exceeds three non-safety cards and safety never spends it; and the compiled day is byte-identical
-even with a model key saved. **20/20 unit tests, 34/34 browser checks, 55/55 checks against the live deployment,
+even with a model key saved. **20/20 unit tests, 34/34 browser checks, 66/66 checks against the live deployment,
 `build_network.mjs --check` OK on all four networks.**
 
 Trust boundary: a consent card names the destination origin, the purpose, the exact request and
