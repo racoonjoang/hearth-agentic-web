@@ -30,9 +30,10 @@ costs now and what is at stake, what happens if it is skipped, and whether it ca
 **What was built, in five lines.**
 
 - **4 agent networks on 4 origins.** `hearth_desk` is the desk; `clinic_desk`, `pharmacy_desk`
-  and `insurer_desk` are three separately built sites, each publishing its own manifest, resolved
-  network, action bridge and browser runtime, and sharing no application code. Each exposes
-  exactly one read action and no write.
+  and `insurer_desk` are three separately built sites, each with its own manifest, resolved
+  network, action bridge and copy of the published browser runtime — no shared server, no shared
+  login, and no site-specific code in common. Each institution exposes exactly one read action
+  and no write.
 - **The desk on GitHub Pages, the three institutions on three Netlify hosts** — so the CORS
   request, the cross-origin frame and the caller-origin check all execute for real, not as a
   local folder switch.
@@ -77,7 +78,7 @@ of them was checked on the four deployed origins:
 | after approval load an exact named network from a second origin | the consent card, the manifest name match, the framed bridge on the peer |
 | show the user key never reaches the peer | key stays in the caller's storage and goes only to the router the visitor chose |
 | private context absent at the peer unless a field is allowed | the allow list and the ledger's withheld-field names |
-| stop an invalid network, cycle, over-budget request and denied origin with visible errors | fail-closed validation, `allowed_peers`, and the explicit refusal on card 2 |
+| stop an invalid network, cycle, over-budget request and denied origin with visible errors | a name that does not match fails closed, a peer outside `allowed_peers` is refused, the runtime's composition limit stops a call back into the caller's own network, and card 2's over-budget approval is refused with its reason |
 
 #### A real run against the deployment
 
