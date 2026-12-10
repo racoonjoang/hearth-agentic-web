@@ -132,7 +132,7 @@ The reviewer's path was run on the four live origins in three browser engines on
 | --- | --- |
 | Chromium 159.0.8154.6 | **36/36 checks** |
 | Firefox 159.0 | **36/36 checks** |
-| WebKit 27.2 (Safari's engine) | **36/36 checks** |
+| WebKit 27.2 (Playwright build) | **36/36 checks** |
 
 Each run covers the same things across a real origin boundary: the 41 → 3 strip and the fixed
 demo day, the model-settings panel on **all four sites** and an API-key field in each, the
