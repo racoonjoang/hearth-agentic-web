@@ -229,10 +229,11 @@ call log. All six files were re-captured on 10 December 2026 from the live pages
 - The three institutions on their own origins: https://hanbit-hearth.netlify.app/ ·
   https://onnuri-hearth.netlify.app/ · https://saevit-hearth.netlify.app/
 - Video: uploaded to a public YouTube URL for the submission form, which takes a link and no
-  file; the file itself is `hearth-demo-final.mp4` in the repository (1:52, 1920×1080, English
-  subtitles, the author's own voice). It was recorded off the deployment on 10 December 2026,
-  so the first screen carries the 41 → 3 strip, the reviewer's path and the demo-day badge, and
-  the consent card names `https://onnuri-hearth.netlify.app` as the peer origin
+  file; the finished file is `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles, the
+  author's own voice), kept out of the repository because it is a 15 MB binary. It was recorded
+  off the deployment on 10 December 2026, so the first screen carries the 41 → 3 strip, the
+  reviewer's path and the demo-day badge, and the consent card names
+  `https://onnuri-hearth.netlify.app` as the peer origin
 - Discovery log: `tools/discovery-log.txt` (regenerate with `node tools/discovery-log.mjs`)
 - Screenshots: `tools/screens/` — the six files listed above
 
