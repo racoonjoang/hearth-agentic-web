@@ -73,7 +73,7 @@ of them was checked on the four deployed origins:
 | §6 interoperability check | Where it happens in Hearth |
 | --- | --- |
 | publish a multi-agent network and a manifest from ordinary HTTPS | four origins, four manifests, four resolved networks |
-| load and run it in a browser with the site's router, and the BYOK path | runtime boots on every page; the key panel takes the visitor's own router, key and model |
+| load and run it in a browser with the site's router, and the BYOK path | runtime boots on every page; the BYOK path is the one offered — the key panel takes the visitor's own router, key and model, and no model runs without that key |
 | call an internal agent and a grounded capability | the desk's read-only site actions (`get_desk_summary`) and each peer's `get_*_status` bridge action |
 | after approval load an exact named network from a second origin | the consent card, the manifest name match, the framed bridge on the peer |
 | show the user key never reaches the peer | key stays in the caller's storage and goes only to the router the visitor chose |
