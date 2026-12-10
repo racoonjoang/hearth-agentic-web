@@ -145,14 +145,11 @@ medication review and a benefit claim, the three things on the demo's cards, are
 of that routine, each billed and notified in that institution's own format.
 
 **Scale, stated as scale.** At the end of 2025 the scheme recognised **1,235,045 people** (up
-6.0% in a year) and paid **₩17.68 trillion** in benefits, up 9.3%. Of those, **1,207,651 people
-actually used a benefit**, and the yearbook's figure is **₩1,542,800 per benefit user per
-month**. That denominator is benefit users, not all recognised people: dividing the annual total
-by all 1,235,045 instead gives about **₩1.19 million** per person per month. At the rate used
-throughout this repository, **₩1,320 per US$1** — the Seoul market closed at ₩1,319.9 on
-9 December 2026 and the Bank of Korea's base rate was ₩1,316.80 — that is about
-**US$13.4 billion** a year, **US$1,169** per benefit user per month, or **US$904** on the
-all-recipients basis. It is the size of the problem, not a result of this prototype. The
+6.0% in a year) and paid **₩17.68 trillion** in benefits, up 9.3%. Spread over those recognised
+people, that is about **₩1,193,000 a month per person**, or **US$904**. At the rate used
+throughout this repository, **₩1,320 per US$1** (the Seoul market closed at ₩1,319.9 on
+9 December 2026 and the Bank of Korea's base rate was ₩1,316.80), the same total is about
+**US$13.4 billion** a year. It is the size of the problem, not a result of this prototype. The
 **41 → 3** on the first screen is one **synthetic demo day**, invented records through the real
 engine. The two numbers answer different questions and are never added together.
 
@@ -233,8 +230,9 @@ call log. All six files were re-captured on 10 December 2026 from the live pages
   https://onnuri-hearth.netlify.app/ · https://saevit-hearth.netlify.app/
 - Video: uploaded to a public YouTube URL for the submission form, which takes a link and no
   file; the file itself is `hearth-demo-final.mp4` in the repository (1:52, 1920×1080, English
-  subtitles, the author's own voice). The first screen in it is the current one, with the 41 → 3
-  strip, the reviewer's path and the demo-day badge
+  subtitles, the author's own voice). It was recorded off the deployment on 10 December 2026,
+  so the first screen carries the 41 → 3 strip, the reviewer's path and the demo-day badge, and
+  the consent card names `https://onnuri-hearth.netlify.app` as the peer origin
 - Discovery log: `tools/discovery-log.txt` (regenerate with `node tools/discovery-log.mjs`)
 - Screenshots: `tools/screens/` — the six files listed above
 
@@ -242,6 +240,5 @@ call log. All six files were re-captured on 10 December 2026 from the live pages
 
 National Health Insurance Service, *2025 Long-term Care Insurance Statistical Yearbook*
 (published 30 June 2026), as reported by Yonhap News on 30 June 2026:
-<https://www.yna.co.kr/view/AKR20260629140000530> — recipients 1,235,045; benefit cost
-17,684.0 billion won; benefit users 1,207,651; 1.54 million won per user per month; 65 and over
-11,002,949.
+<https://www.yna.co.kr/view/AKR20260629140000530> — recognised recipients 1,235,045 (up 6.0%);
+benefit cost 17,684.0 billion won (up 9.3%); 65 and over 11,002,949.

@@ -72,9 +72,10 @@ amounts are the real ones.
   https://hanbit-hearth.netlify.app/ · Onnuri Pharmacy https://onnuri-hearth.netlify.app/ ·
   Saevit Long-term Care https://saevit-hearth.netlify.app/
 - **Demo video:** `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles) —
-  voice-over by the author, no AI voice, no music. Its opening twelve seconds are the current
-  first screen (the badge, the 41 → 3 strip, the reviewer's path); the narration is the original
-  recording, unchanged.
+  voice-over by the author, no AI voice, no music, recorded off the deployed site on
+  10 December 2026: the desk on GitHub Pages and the clinic on its Netlify host, so the consent
+  card in it names `https://onnuri-hearth.netlify.app` as the peer origin. The narration is the
+  original voice track, unchanged.
 
 Deployed, the four sites are **four origins**: the desk on GitHub Pages and each institution as
 its own Netlify site. The live page therefore runs the cross-origin path itself — the consent
