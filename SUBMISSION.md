@@ -27,16 +27,61 @@ costs now and what is at stake, what happens if it is skipped, and whether it ca
 
 ### Technological Implementation
 
-**4 agent networks are published, not one.** `hearth_desk` is the desk; `clinic_desk`,
-`pharmacy_desk` and `insurer_desk` are four separately built sites, each publishing its own
-manifest, resolved network, action bridge and browser runtime, and sharing no application code.
-Each exposes exactly one read action and no write. Deployed, they are **four origins**: the desk
-on GitHub Pages and the clinic, pharmacy and insurer on three separate `*.netlify.app` hosts, so
-the CORS request, the cross-origin frame and the caller-origin check all execute for real on the
-live site. (The fourth institution, Mirae Home Care, sends 11 of the 41 alerts as a local data
-feed simulated inside the desk; it publishes no site and no network, and the desk never asks it
-over the web.) The discovery log below was captured against that deployment. Discovery needs
-one known thing — the other site's URL:
+**What was built, in five lines.**
+
+- **4 agent networks on 4 origins.** `hearth_desk` is the desk; `clinic_desk`, `pharmacy_desk`
+  and `insurer_desk` are three separately built sites, each publishing its own manifest, resolved
+  network, action bridge and browser runtime, and sharing no application code. Each exposes
+  exactly one read action and no write.
+- **The desk on GitHub Pages, the three institutions on three Netlify hosts** — so the CORS
+  request, the cross-origin frame and the caller-origin check all execute for real, not as a
+  local folder switch.
+- **The decisions are code, not inference**: `desk/engine.js` imports nothing but the alert log,
+  and a test asserts it.
+- **A real cross-site read** whose answer is produced by the peer's own code on the peer's own
+  origin, with a hash of what was read.
+- **24-hour undo** over SHA-256 receipts, and a privacy drawer that shows the literal request
+  body and the fields it withheld.
+
+(The fourth institution, **Mirae Home Care**, sends 11 of the 41 alerts as a **local data feed**
+simulated inside the desk; it publishes no site and no network, so the desk never asks it over
+the web. Four institutions sent alerts; three of them are origins the desk can call.)
+
+#### The official MVP 0.3 profile, checked on all four sites
+
+The challenge README asks every agentic website to publish four things. On 10 December 2026 each
+of them was checked on the four deployed origins:
+
+| What the challenge asks for | Hearth desk | Hanbit clinic | Onnuri pharmacy | Saevit insurer |
+| --- | --- | --- | --- | --- |
+| a public `.json` that describes the network | `agent-manifest.json` + `hearth_desk.network.json` | `agent-manifest.json` + `clinic_desk.network.json` | same, `pharmacy_desk` | same, `insurer_desk` |
+| a runtime that runs that network in the browser | `runtime/index.js` boots on the page | its own copy, boots | its own copy, boots | its own copy, boots |
+| an interface to interact with the network | desk page + "Ask the Hearth desk" | ward page + chat | pharmacy page + chat | plan page + chat |
+| an interface to configure the LLM and keys | "Model settings (optional)" and the runtime's **⚙ AI model settings** | runtime **⚙ AI model settings** | runtime **⚙ AI model settings** | runtime **⚙ AI model settings** |
+
+- Every `agent-manifest.json`, `<network>.network.json`, `links.json` and
+  `.well-known/nsdeploy.json` answered **200** on all four origins with
+  `Access-Control-Allow-Origin: *`, so another origin can read them.
+- The challenge's own reference tooling was run against the deployment, not against a local
+  copy. `build_network.mjs --check` reported **OK: these files are up to date** on all four
+  networks (exit 0), and `check_partner.mjs` reported
+  **OK: … can be called from https://racoonjoang.github.io** for all three peers (exit 0).
+  The challenge repository ships no separate MVP 0.3 conformance script — these two scripts and
+  the spec's §6 list are what it offers — so the §6 list is walked through here:
+
+| §6 interoperability check | Where it happens in Hearth |
+| --- | --- |
+| publish a multi-agent network and a manifest from ordinary HTTPS | four origins, four manifests, four resolved networks |
+| load and run it in a browser with the site's router, and the BYOK path | runtime boots on every page; the key panel takes the visitor's own router, key and model |
+| call an internal agent and a grounded capability | the desk's read-only site actions (`get_desk_summary`) and each peer's `get_*_status` bridge action |
+| after approval load an exact named network from a second origin | the consent card, the manifest name match, the framed bridge on the peer |
+| show the user key never reaches the peer | key stays in the caller's storage and goes only to the router the visitor chose |
+| private context absent at the peer unless a field is allowed | the allow list and the ledger's withheld-field names |
+| stop an invalid network, cycle, over-budget request and denied origin with visible errors | fail-closed validation, `allowed_peers`, and the explicit refusal on card 2 |
+
+#### A real run against the deployment
+
+Discovery needs one known thing — the other site's URL:
 
 ```text
 hearth_desk → GET /pharmacy/agent-manifest.json          (network name matched exactly)
@@ -46,8 +91,7 @@ hearth_desk → GET /pharmacy/agent-manifest.json          (network name matched
 /clinic/    → GET /hearth_desk/...  get_desk_summary      (the link runs backwards too)
 ```
 
-A real run — `node tools/discovery-log.mjs --live`, the four deployed origins, no fixtures —
-produced:
+`node tools/discovery-log.mjs --live`, the four deployed origins, no fixtures, produced:
 
 ```text
 origin        .well-known  manifest  CORS  network        front agent    tools  definition sha256
@@ -67,29 +111,62 @@ withheld   diagnosis_code, diagnosis_text, resident_registration_number, medicat
 answered   pharmacy_desk on https://onnuri-hearth.netlify.app · network sha256 2e34274971f7… · answer sha256 1d484001dd47…
 ```
 
-This follows the Worldwide Agentic Web MVP 0.3 profile shipped with the challenge — the
-reference spec that describes a site publishing what it can do, not a W3C standard — rather than
-a private convention: a Neuro-SAN style network per site (`<network>.network.json`), published
-at discoverable paths (`agent-manifest.json`, `links.json`, `agent-mcp.json`,
-`.well-known/nsdeploy*.json`) with CORS, and a trust boundary the callee enforces
-(`callerOrigins`, schema validation, read-only). What the profile buys is that the same artifact
-can be read by a browser runtime, by another site's caller or by an MCP facade, and none of
-those needs the others to share a server. None of the four is a copy of another: each has its
-own network definition, bridge and allow rules, and the callee — never the caller — decides
-whether to answer.
+This follows the **Worldwide Agentic Web MVP 0.3 profile (18 November 2026)** shipped with the
+challenge — the reference spec that describes a site publishing what it can do, not a W3C
+standard — rather than a private convention: a **Neuro SAN-style network per site**
+(`<network>.network.json`, the HOCON data model serialised to JSON), published at discoverable
+paths (`agent-manifest.json`, `links.json`, `agent-mcp.json`, `.well-known/nsdeploy*.json`) with
+CORS, and a trust boundary the callee enforces (`callerOrigins`, schema validation, read-only).
+What the profile buys is that the same artifact can be read by a browser runtime, by another
+site's caller or by an MCP facade, and none of those needs the others to share a server. None of
+the four is a copy of another: each has its own network definition, bridge and allow rules, and
+the callee — never the caller — decides whether to answer.
 
-Because none of that needs a model, **the whole demonstration runs with no API key**: 41 alerts
-→ 3 cards, three peer reads, approvals, receipts, undo and the privacy drawer. With a visitor's
-own key (BYOK, any OpenAI-compatible endpoint), the chat can also run a peer network on the
-visitor's router.
+#### Three engines, the same reviewer's path
 
-**The decisions are code, not inference, and that is tested.** `desk/engine.js` imports nothing
-but the alert log — no network, no storage, no model module — and a test asserts it. The suite
-reads the same log 41 ways, one clock reading per alert's arrival time. At every reading: all 41
-alerts are accounted for exactly once (3 cards + 38 explained folds); every high-safety alert is
-card 1 or a repeat folded into it — **164 checks, 0 safety alerts missed**; the budget never
-exceeds three non-safety cards and safety never spends it; and the compiled day is byte-identical
-even with a model key saved. **20/20 unit tests, 34/34 browser checks, 66/66 checks against the live deployment,
+The reviewer's path was run on the four live origins in three browser engines on 10 December
+2026, with `tools/verify-cross-browser.mjs`:
+
+| Engine | Result |
+| --- | --- |
+| Chromium 159.0.8154.6 | **36/36 checks** |
+| Firefox 159.0 | **36/36 checks** |
+| WebKit 27.2 (Safari's engine) | **36/36 checks** |
+
+Each run covers the same things across a real origin boundary: the 41 → 3 strip and the fixed
+demo day, the model-settings panel on **all four sites** and an API-key field in each, the
+consent card naming `https://onnuri-hearth.netlify.app`, the pharmacy's answer arriving through
+a frame served by the pharmacy's host, the refusal on card 2, an approval with a hash receipt,
+the 24-hour undo as a second receipt, the ledger's withheld fields, the three institution pages,
+and the backward call from `hanbit-hearth.netlify.app` to the desk. No console error and no page
+error in any engine. Reproduce with `BROWSER=firefox node tools/verify-cross-browser.mjs` (or
+`webkit`, or `chromium`).
+
+#### The "API key required" chip is the profile working, not a missing feature
+
+The badge in the chat is the runtime telling the truth: this page's agent runs on **the
+visitor's own model key**, which is exactly what the MVP profile allows ("site-provided default
+router and model with optional visitor Bring-Your-Own-Key"). What matters for the judging is
+what still works when no key is present:
+
+- **The decision desk runs with no key at all.** 41 alerts → 3 cards, the three peer reads, the
+  refusal, approvals, receipts, undo and the privacy drawer are all computed by
+  `desk/engine.js`; there is no model in that path.
+- **Each institution's optional chat is the visitor's choice.** On the clinic, pharmacy and
+  insurer page the chat says "The chat needs your own model key… The page above works without
+  it." The page's own facts, its bridge action and its published network work regardless.
+- **The site operator pays nothing for inference — ₩0 per visit.** There is no publisher-funded
+  model behind these pages, so no visitor's questions are billed to the institutions, and no key
+  of ours is embedded in the bundle to leak. A visitor who wants the conversational layer brings
+  a key, keeps it in their own browser, and can delete it in the same panel.
+
+**The decisions are code, not inference, and that is tested.** The suite reads the same alert
+log 41 ways, one clock reading per alert's arrival time. At every reading: all 41 alerts are
+accounted for exactly once (3 cards + 38 explained folds); every high-safety alert is card 1 or a
+repeat folded into it — **164 checks, 0 safety alerts missed**; the budget never exceeds three
+non-safety cards and safety never spends it; and the compiled day is byte-identical even with a
+model key saved. **20/20 unit tests, 34/34 browser checks, 66/66 HTTP checks against the live
+deployment, 36/36 in each of three engines against the same deployment, and
 `build_network.mjs --check` OK on all four networks.**
 
 Trust boundary: a consent card names the destination origin, the purpose, the exact request and
@@ -133,6 +210,10 @@ request. (In this prototype the record itself lives in the page's own browser st
 allow rules run in that page, because there is no server; a deployment moves the same projection
 to the institution side.)
 
+**The same page on any browser.** The layout, the consent card, the receipt strip and the
+withheld-field table were checked in Chromium, Firefox and WebKit; the desk keeps one column on a
+390 px phone with no sideways scroll, and the 41-cell strip never wraps into a second line.
+
 ### Potential Impact
 
 **The setting, in three lines.** Long-term care in Korea is a public social-insurance scheme,
@@ -146,12 +227,14 @@ of that routine, each billed and notified in that institution's own format.
 
 **Scale, stated as scale.** At the end of 2025 the scheme recognised **1,235,045 people** (up
 6.0% in a year) and paid **₩17.68 trillion** in benefits, up 9.3%. Spread over those recognised
-people, that is about **₩1,193,000 a month per person**, or **US$904**. At the rate used
-throughout this repository, **₩1,320 per US$1** (the Seoul market closed at ₩1,319.9 on
-9 December 2026 and the Bank of Korea's base rate was ₩1,316.80), the same total is about
-**US$13.4 billion** a year. It is the size of the problem, not a result of this prototype. The
-**41 → 3** on the first screen is one **synthetic demo day**, invented records through the real
-engine. The two numbers answer different questions and are never added together.
+people, that is about **₩1,193,000 a month per person**, or **US$904**. The arithmetic is one
+division anyone can repeat: ₩17,684.0 billion ÷ 12 months ÷ 1,235,045 recognised people is the
+published total over the published recipient count, and that figure ÷ ₩1,320 per US$1 is the
+dollar amount. The rate used throughout this repository is **₩1,320 per US$1** (the Seoul market
+closed at ₩1,319.9 on 9 December 2026 and the Bank of Korea's base rate was ₩1,316.80); the same
+total is about **US$13.4 billion** a year. It is the size of the problem, not a result of this
+prototype. The **41 → 3** on the first screen is one **synthetic demo day**, invented records
+through the real engine. The two numbers answer different questions and are never added together.
 
 The coordination of that care falls on one adult child per family: hospital, pharmacy, care
 agency and insurer each with their own rules, forms and deadlines, arriving as messages and phone
@@ -181,23 +264,43 @@ The non-obvious part is the refusal: approving the claim before the insurer conf
 is blocked with a reason, because an assistant that can be talked into an unfounded claim is a
 liability, not a help.
 
-### Current scope and next steps
+**Portability was not assumed; it was run.** The same path passed in three engines, and the three
+institutions were accepted by the challenge's own partner checker from the desk's origin. That is
+the property the open agentic web is for: a page one team built can be read and run by another
+team's page, without a shared server, a shared login or a private API.
+
+### Current scope, limits and next steps
 
 **What runs today.** Four static sites on four origins, four published networks, 41 synthetic
 alerts and three cards, a real cross-site read through the peer's own bridge, hash receipts and a
-24-hour undo.
-Approvals are recorded in the browser and labelled as such, every institution's writes
-(dispensing, filing, booking) stay with that institution, and the demo clock is frozen at
+24-hour undo. Approvals are recorded in the browser and labelled as such, every institution's
+writes (dispensing, filing, booking) stay with that institution, and the demo clock is frozen at
 9 December 2026 so every reviewer reads the same day. The private record is synthetic and lives
 in this page; the allow rules run in the page, because the prototype has no server. No
 regulatory certification of any kind is claimed.
 
+**Stated limits.**
+
+- Approval timestamps show the real click time; the desk reads a fixed demo day.
+- Nothing is written back to an institution; there is no institution to write to.
+- The model layer is optional and visitor-funded; without a key the chat stays closed and the
+  desk above it still runs.
+- The four origins stay online until at least **31 January 2027**, past the announcement, not
+  only through the grading window.
+
 **Next.** Write-back with each institution's own confirmation window (the runtime supports it;
 the payment, dispensing and booking acknowledgements this prototype does not), the same allow
-rules enforced server-side, receipts notarised by a third party instead of a local hash, a
-study with family caregivers on whether three cards is the right budget, and two more origins
-of a different kind — a home-care scheduler and a municipal service — to show the engine does
-not depend on these three institutions.
+rules enforced server-side, receipts notarised by a third party instead of a local hash, a study
+with family caregivers on whether three cards is the right budget, and two more origins of a
+different kind — a home-care scheduler and a municipal service — to show the engine does not
+depend on these three institutions.
+
+### Built with
+
+HTML · CSS · JavaScript (ES modules, no framework) · JSON · **Neuro SAN-style network JSON**
+(the HOCON data model and resolved JSON artifact; this is not a running Neuro SAN server) ·
+nsDeploy browser runtime · Web Crypto (SHA-256) · cross-origin `postMessage` / `MessageChannel` ·
+static hosting (GitHub Pages, Netlify).
 
 ### Screenshots to upload (already captured, in `tools/screens/`)
 
@@ -214,6 +317,9 @@ not depend on these three institutions.
 
 The form asks for one screenshot as a required file and allows more in the image gallery; the
 gallery gets all six, and `first-screen-41-to-3.png` is the one for the required field.
+
+The cross-browser run keeps its own evidence in `tools/screens/cross-browser/` (one desk shot
+per engine) and `tools/cross-browser-report.txt` (all 36 checks, per engine).
 
 The discovery diagram is drawn twice: in the repository README (Mermaid) and on
 https://racoonjoang.github.io/hearth-agentic-web/network.html, which also carries the real
@@ -235,6 +341,8 @@ call log. All six files were re-captured on 10 December 2026 from the live pages
   reviewer's path and the demo-day badge, and the consent card names
   `https://onnuri-hearth.netlify.app` as the peer origin
 - Discovery log: `tools/discovery-log.txt` (regenerate with `node tools/discovery-log.mjs`)
+- Cross-browser report: `tools/cross-browser-report.txt`
+  (regenerate with `BROWSER=firefox|webkit|chromium node tools/verify-cross-browser.mjs`)
 - Screenshots: `tools/screens/` — the six files listed above
 
 ### Source for the two outside figures

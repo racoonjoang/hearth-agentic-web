@@ -197,6 +197,15 @@ network  sha256 2e34274971f7…cba4ff      answer sha256 1d484001dd47…8d32ca</
             <tr><td>Observable execution</td><td>“What leaves this page” lists each request, its exact body, the answer, and both hashes.</td></tr>
           </tbody>
         </table>
+        <p class="small">
+          Checked on 10 December 2026 on the four deployed origins: the challenge's
+          <code>build_network.mjs --check</code> is OK on all four networks and
+          <code>check_partner.mjs</code> accepts all three peers from this desk's origin. The same
+          reviewer's path was run in Chromium 159.0.8154.6, Firefox 159.0 and WebKit 27.2 —
+          <strong>36/36 checks in each engine</strong>, including the key settings on all four
+          sites and the peer's answer through a frame served by the peer's host.
+          <a href="tools/cross-browser-report.txt">The full report</a>.
+        </p>
       </section>
 
       <section aria-labelledby="limits-h">

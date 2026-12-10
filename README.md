@@ -328,6 +328,8 @@ export SKILL_DIR=../agentic-web-ref/skills/agentify-website   # the official ski
 ./tools/build.sh                       # build + --check all four networks
 node --test "tests/*.test.mjs"         # 20 tests over the desk's decisions
 PORT=8280 node tools/verify.mjs        # 34 browser checks in a real Chromium
+BROWSER=firefox node tools/verify-cross-browser.mjs   # the reviewer's path on the four live origins
+BROWSER=webkit  node tools/verify-cross-browser.mjs   # same, in Safari's engine
 node tools/discovery-log.mjs --live    # a real discovery + call log against the deployment
 python3 ../../work_hearth_video/verify-live.py  # the deployment read from outside, as a reviewer would
 ```
@@ -341,6 +343,14 @@ Results at the time of writing:
 - `verify-live.py` — **66/66 pass** against the deployment: five pages, the published discovery
   and network files, and each institution's own host (page, manifest with CORS, network,
   `.well-known`, bridge).
+- `tools/verify-cross-browser.mjs` — **36/36 checks** in each of Chromium 159.0.8154.6,
+  Firefox 159.0 and WebKit 27.2, on the four live origins (10 December 2026): the 41 → 3 strip,
+  the key settings on all four sites, the consent card naming the peer origin, the peer's answer
+  through its own bridge frame, the refusal, an approval, undo, the privacy ledger and the
+  backward call from the clinic. The report is `tools/cross-browser-report.txt`.
+- The challenge ships no separate MVP 0.3 conformance script; the two validators it does ship,
+  `build_network.mjs --check` and `check_partner.mjs`, both exit 0 against this deployment (see
+  "Official tooling" below).
 
 ### Deterministic rules, proved without a model
 
@@ -422,7 +432,8 @@ git remote add origin https://github.com/<user>/<repo>.git && git push -u origin
   Netlify, because Pages and Netlify serve separate copies.
 - Set a restrictive CSP later if wanted; the runtime works with Trusted Types. Run
   `verify.mjs` again after the first deploy.
-- Keep the site up until **18 January 2027, 17:00 PT** (the challenge's grading window).
+- Keep the site up until at least **31 January 2027**, past the grading window and past the
+  announcement, so the links in the submission stay live after judging.
 
 There is no `_headers` file: GitHub Pages does not read one, and does not need it. On Netlify
 or Cloudflare Pages, use the header snippet in the skill's `references/bundle_and_hosting.md`.
@@ -438,7 +449,8 @@ or Cloudflare Pages, use the header snippet in the skill's `references/bundle_an
   and permission are code.
 - **Frozen clock.** The desk reads the day at **9 December 2026, 15:20 KST** so the demo says the
   same thing whenever a reviewer opens it; the header badge `Demo day: 2026-12-09 (fixed)` states
-  it on every page. `desk/app-clock.js` is the only place to change.
+  it on every page. `desk/app-clock.js` is the only place to change it. Approval timestamps show
+  the real click time; the desk reads a fixed demo day.
 - **Synthetic data.** The 41 alerts, the person, the institutions and the amounts are invented,
   and the private record exists only in this page's storage. The allow rules that filter it run
   in the page, not in a server, because there is no server here.

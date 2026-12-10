@@ -1,0 +1,120 @@
+webkit: 36/36 checks passed
+  note · desk refusal approve undo privacy: passed on attempt 2
+
+PASS  desk: three cards render — 3 cards
+PASS  desk: the fixed demo day is printed — Demo day: 2026-12-09 (fixed)
+PASS  desk: 41 alerts against 3 decisions, 41 cells
+PASS  desk: a safety card is card 1
+PASS  desk: 38 alerts are folded with a reason
+PASS  desk: the reviewer's path has three links
+PASS  desk: model settings panel exists
+PASS  desk: the panel offers an API key field
+PASS  desk: the panel names the router and the key
+PASS  desk: the runtime mounts its AI model settings — ⚙ AI model settings
+PASS  desk: the runtime settings panel takes an API key
+PASS  desk: the keyless badge says the key is optional, not broken — API key required
+PASS  desk: the page recorded no error
+PASS  desk: the consent card names Onnuri's own origin — Hearth will contact another site Ask Onnuri Pharmacy? SiteOnnuri Pharmacy Originhttps://onnuri-hearth.netlify.app What forCheck the pharmacist's review, her proposed substitute and
+PASS  desk: the consent card lists what leaves and what is withheld
+PASS  desk: the pharmacy answered through its origin frame — Onnuri Pharmacy answered · 10 Dec, 16:55 KST PrescriptionRX-88213Review statusFlagged by the pharmacist · waiting for the family's go-aheadF
+PASS  desk: the answer names pharmacy_desk
+PASS  desk: the peer bridge ran in a frame on the peer's own host — https://onnuri-hearth.netlify.app/bridge/action-bridge.html
+PASS  desk: approving without the insurer's answer is refused with a reason — The claim amount comes from Saevit's own record, not from this page. Ask Saevit first, then approve with its answer atta
+PASS  desk: the approve dialog repeats the cost and the undo window
+PASS  desk: the approval writes a hash receipt with undo — Approved · 10 Dec, 16:55 KST receipt 639c-f631-a4ab · 85135b90d08ba280daa1… Recorded on this desk. T
+PASS  desk: undo writes a second, reversal receipt
+PASS  desk: the ledger names the withheld fields
+PASS  desk: the field table marks the kept fields
+PASS  clinic: the page renders its record — 8 rows
+PASS  clinic: the runtime AI model settings take an API key
+PASS  clinic: the page says its chat needs a visitor's own key, not that the page is broken — The chat needs your own model key: add one under ⚙ AI model settings in the chat. The page above works without it.
+PASS  pharmacy: the page renders its record — 13 rows
+PASS  pharmacy: the runtime AI model settings take an API key
+PASS  pharmacy: the page says its chat needs a visitor's own key, not that the page is broken — The chat needs your own model key: add one under ⚙ AI model settings in the chat. The page above works without it.
+PASS  insurer: the page renders its record — 10 rows
+PASS  insurer: the runtime AI model settings take an API key
+PASS  insurer: the page says its chat needs a visitor's own key, not that the page is broken — The chat needs your own model key: add one under ⚙ AI model settings in the chat. The page above works without it.
+PASS  clinic: the hospital page calls the family's desk and gets an answer — The family's desk answered Escort confirmedNot yet Cards open3 of 3 As of9 Dec 2026, 15:20 KST Public card states only. Amounts, names and t
+PASS  clinic: the desk's bridge ran in a frame on the desk's own host — https://racoonjoang.github.io/hearth-agentic-web/bridge/action-bridge.html
+PASS  no console error and no page error anywhere
+
+chromium: 36/36 checks passed
+
+
+PASS  desk: three cards render — 3 cards
+PASS  desk: the fixed demo day is printed — Demo day: 2026-12-09 (fixed)
+PASS  desk: 41 alerts against 3 decisions, 41 cells
+PASS  desk: a safety card is card 1
+PASS  desk: 38 alerts are folded with a reason
+PASS  desk: the reviewer's path has three links
+PASS  desk: model settings panel exists
+PASS  desk: the panel offers an API key field
+PASS  desk: the panel names the router and the key
+PASS  desk: the runtime mounts its AI model settings — ⚙ AI model settings
+PASS  desk: the runtime settings panel takes an API key
+PASS  desk: the keyless badge says the key is optional, not broken — API key required
+PASS  desk: the page recorded no error
+PASS  desk: the consent card names Onnuri's own origin — Hearth will contact another site Ask Onnuri Pharmacy? SiteOnnuri Pharmacy Originhttps://onnuri-hearth.netlify.app What forCheck the pharmacist's review, her proposed substitute and
+PASS  desk: the consent card lists what leaves and what is withheld
+PASS  desk: the pharmacy answered through its origin frame — Onnuri Pharmacy answered · 10 Dec, 16:55 KST PrescriptionRX-88213Review statusFlagged by the pharmacist · waiting for the family's go-aheadF
+PASS  desk: the answer names pharmacy_desk
+PASS  desk: the peer bridge ran in a frame on the peer's own host — https://onnuri-hearth.netlify.app/bridge/action-bridge.html
+PASS  desk: approving without the insurer's answer is refused with a reason — The claim amount comes from Saevit's own record, not from this page. Ask Saevit first, then approve with its answer atta
+PASS  desk: the approve dialog repeats the cost and the undo window
+PASS  desk: the approval writes a hash receipt with undo — Approved · 10 Dec, 16:55 KST receipt f242-bd61-6fd4 · 25ac8fa55e50ab34b1ba… Recorded on this desk. T
+PASS  desk: undo writes a second, reversal receipt
+PASS  desk: the ledger names the withheld fields
+PASS  desk: the field table marks the kept fields
+PASS  clinic: the page renders its record — 8 rows
+PASS  clinic: the runtime AI model settings take an API key
+PASS  clinic: the page says its chat needs a visitor's own key, not that the page is broken — The chat needs your own model key: add one under ⚙ AI model settings in the chat. The page above works without it.
+PASS  pharmacy: the page renders its record — 13 rows
+PASS  pharmacy: the runtime AI model settings take an API key
+PASS  pharmacy: the page says its chat needs a visitor's own key, not that the page is broken — The chat needs your own model key: add one under ⚙ AI model settings in the chat. The page above works without it.
+PASS  insurer: the page renders its record — 10 rows
+PASS  insurer: the runtime AI model settings take an API key
+PASS  insurer: the page says its chat needs a visitor's own key, not that the page is broken — The chat needs your own model key: add one under ⚙ AI model settings in the chat. The page above works without it.
+PASS  clinic: the hospital page calls the family's desk and gets an answer — The family's desk answered Escort confirmedNot yet Cards open3 of 3 As of9 Dec 2026, 15:20 KST Public card states only. Amounts, names and t
+PASS  clinic: the desk's bridge ran in a frame on the desk's own host — https://racoonjoang.github.io/hearth-agentic-web/bridge/action-bridge.html
+PASS  no console error and no page error anywhere
+
+firefox: 36/36 checks passed
+
+
+PASS  desk: three cards render — 3 cards
+PASS  desk: the fixed demo day is printed — Demo day: 2026-12-09 (fixed)
+PASS  desk: 41 alerts against 3 decisions, 41 cells
+PASS  desk: a safety card is card 1
+PASS  desk: 38 alerts are folded with a reason
+PASS  desk: the reviewer's path has three links
+PASS  desk: model settings panel exists
+PASS  desk: the panel offers an API key field
+PASS  desk: the panel names the router and the key
+PASS  desk: the runtime mounts its AI model settings — ⚙ AI model settings
+PASS  desk: the runtime settings panel takes an API key
+PASS  desk: the keyless badge says the key is optional, not broken — API key required
+PASS  desk: the page recorded no error
+PASS  desk: the consent card names Onnuri's own origin — Hearth will contact another site Ask Onnuri Pharmacy? SiteOnnuri Pharmacy Originhttps://onnuri-hearth.netlify.app What forCheck the pharmacist's review, her proposed substitute and
+PASS  desk: the consent card lists what leaves and what is withheld
+PASS  desk: the pharmacy answered through its origin frame — Onnuri Pharmacy answered · 10 Dec, 16:55 KST PrescriptionRX-88213Review statusFlagged by the pharmacist · waiting for the family's go-aheadF
+PASS  desk: the answer names pharmacy_desk
+PASS  desk: the peer bridge ran in a frame on the peer's own host — https://onnuri-hearth.netlify.app/bridge/action-bridge.html
+PASS  desk: approving without the insurer's answer is refused with a reason — The claim amount comes from Saevit's own record, not from this page. Ask Saevit first, then approve with its answer atta
+PASS  desk: the approve dialog repeats the cost and the undo window
+PASS  desk: the approval writes a hash receipt with undo — Approved · 10 Dec, 16:56 KST receipt 9242-c6e5-e2ec · 6a4b920772c3b8ff7e82… Recorded on this desk. T
+PASS  desk: undo writes a second, reversal receipt
+PASS  desk: the ledger names the withheld fields
+PASS  desk: the field table marks the kept fields
+PASS  clinic: the page renders its record — 8 rows
+PASS  clinic: the runtime AI model settings take an API key
+PASS  clinic: the page says its chat needs a visitor's own key, not that the page is broken — The chat needs your own model key: add one under ⚙ AI model settings in the chat. The page above works without it.
+PASS  pharmacy: the page renders its record — 13 rows
+PASS  pharmacy: the runtime AI model settings take an API key
+PASS  pharmacy: the page says its chat needs a visitor's own key, not that the page is broken — The chat needs your own model key: add one under ⚙ AI model settings in the chat. The page above works without it.
+PASS  insurer: the page renders its record — 10 rows
+PASS  insurer: the runtime AI model settings take an API key
+PASS  insurer: the page says its chat needs a visitor's own key, not that the page is broken — The chat needs your own model key: add one under ⚙ AI model settings in the chat. The page above works without it.
+PASS  clinic: the hospital page calls the family's desk and gets an answer — The family's desk answered Escort confirmedNot yet Cards open3 of 3 As of9 Dec 2026, 15:20 KST Public card states only. Amounts, names and t
+PASS  clinic: the desk's bridge ran in a frame on the desk's own host — https://racoonjoang.github.io/hearth-agentic-web/bridge/action-bridge.html
+PASS  no console error and no page error anywhere
+
