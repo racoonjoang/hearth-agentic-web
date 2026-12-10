@@ -99,7 +99,7 @@ origins.
 4. **Check it from outside**, exactly as a reviewer would:
 
    ```sh
-   python3 work_hearth_video/verify-live.py                       # the desk on Pages + three Netlify origins, 55/55
+   python3 work_hearth_video/verify-live.py                       # the desk on Pages + three Netlify origins, 66/66
    curl -sI https://hanbit-hearth.netlify.app/agent-manifest.json | grep -i access-control
    ```
 
