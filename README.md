@@ -19,6 +19,11 @@ A safety alert **bypasses the budget of three** (and the week-ahead fold) and ta
 Everything else is folded — 38 of the 41 today — and every folded alert stays visible with the
 rule that folded it.
 
+**Four institutions send alerts; three of them are sites the desk can call.** The fourth, the
+visiting care agency Mirae Home Care, publishes no site and no network: its 11 alerts are a local
+data feed simulated inside the desk, so the desk never asks it over the web and the page says so
+where it lists the sites.
+
 **There is no medical advice anywhere in it.** The pharmacist's flag stays the pharmacist's;
 the card asks permission for *her* to proceed, not for a treatment. The desk's amounts,
 deadlines, ranking and budget are computed by plain code, never by a model.
@@ -51,23 +56,31 @@ parts of that routine, and each institution notifies and asks in its own format.
 ### Amounts, and the dollars beside them
 
 Every amount in the demo is in **won (KRW)**: the two remaining day-clinic visits are **₩84,000**
-each, the claim at stake is **₩985,000**, and the escort the ward would book is **₩45,000**. At
-the Bank of Korea's rate of **₩1,320 to US$1 on 9 December 2026** those are about **$64**, **$746**
-and **$34**. The rate is a snapshot of one day; the won amounts are the real ones.
+each, the claim at stake is **₩985,000**, and the escort the ward would book is **₩45,000**. On
+9 December 2026 the Seoul market's 15:30 reference rate was **₩1,319.9 to US$1** (the Bank of
+Korea's base rate that day was ₩1,316.80); the demo converts at a round **₩1,320** and rounds
+to the nearest dollar, so those are **$64**, **$746** and **$34**. One rate and one rounding rule
+are used for every won figure in this repository. The rate is a snapshot of one day; the won
+amounts are the real ones.
 
 ---
 
 ## Live demo
 
 - **Live, keyless: https://racoonjoang.github.io/hearth-agentic-web/**
+- **The three institutions, each on its own origin:** Hanbit Care Hospital
+  https://hanbit-hearth.netlify.app/ · Onnuri Pharmacy https://onnuri-hearth.netlify.app/ ·
+  Saevit Long-term Care https://saevit-hearth.netlify.app/
 - **Demo video:** `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles) —
   voice-over by the author, no AI voice, no music. Its opening twelve seconds are the current
   first screen (the badge, the 41 → 3 strip, the reviewer's path); the narration is the original
   recording, unchanged.
 
-Hosted, the four sites are subpaths of one origin, so the live page runs the same keyless flow
-with the peers same-origin. For the two-origin behaviour (a real consent card naming another
-origin, CORS headers and a cross-origin bridge), run it locally as below.
+Deployed, the four sites are **four origins**: the desk on GitHub Pages and each institution as
+its own Netlify site. The live page therefore runs the cross-origin path itself — the consent
+card names the peer's `*.netlify.app` host, the manifest fetch is a real CORS request, and the
+peer's own code runs in a hidden frame on the peer's origin. Nothing about that needs a local
+server.
 
 ### The first screen is the comparison
 
@@ -82,22 +95,23 @@ read from `compileDay()`, so the strip and the cards can never disagree.
 
 ## Quick start (no key, no account, no build)
 
+The deployed desk already talks to the three Netlify origins, so opening
+**https://racoonjoang.github.io/hearth-agentic-web/** is the whole setup. To run it on this
+machine instead:
+
 ```sh
-node tools/set-origin.mjs --local       # point the four sites back at the two local ports
-node tools/serve.mjs --port 8080        # the desk
-node tools/serve.mjs --port 8081        # the peers, as a second origin
+node tools/set-origins.mjs --local-multi   # desk on :8080, the three institutions on :8081–8083
+node tools/verify-multi-origin.mjs         # optional: 16 checks across those four origins
 ```
 
-Open **http://127.0.0.1:8080/?peers=127.0.0.1:8081**
+The repository is checked in with the deployed origins — `racoonjoang.github.io` for the desk and
+`*.netlify.app` for the three institutions — so nothing has to be configured to read it.
+`tools/set-origins.mjs` rewrites that one configuration everywhere it is needed: `--local`
+serves the peers on a second port, `--local-multi` on three more, `--github` returns the
+repository to the folder layout, and `--stage` writes the three deployable folders.
 
-This repository is checked in pointed at its GitHub Pages origin, so the two-port demo starts
-with `set-origin --local` and the hosted copy with `set-origin https://racoonjoang.github.io/hearth-agentic-web`.
-The desk's peer folders are resolved relative to the page, so both layouts work from any subpath.
-
-The `?peers=` switch points the desk at the peer origin. Without it the four sites are
-same-origin (the hosted layout, subpaths of one site); with it they are three separate origins,
-which is what a real deployment would be — the consent card, the CORS headers and the
-cross-origin bridge all run for real.
+The `?peers=` switch only redirects the desk at another origin (another port, a copy on a
+laptop). The live desk does not need it.
 
 `python3 -m http.server` will **not** do: it sends no `Access-Control-Allow-Origin`, so a peer's
 manifest and bridge cannot be read from another origin. `tools/serve.mjs` adds that header on
@@ -148,7 +162,7 @@ bridge/                    action bridge the build writes + the read Hearth shar
 runtime/                   the agentify-website browser runtime, unchanged (Apache-2.0)
 clinic/ pharmacy/ insurer/ the three peer sites: page, actions, bridge read, network
 tests/                     node --test over the parts that decide things
-tools/                     serve, build, set-origin, verify (Playwright), discovery-log
+tools/                     serve, build, set-origins, verify (Playwright), verify-multi-origin, discovery-log
 ```
 
 Each peer site is a complete agentic website on its own: `agent-manifest.json`, a resolved
@@ -205,28 +219,29 @@ by an MCP facade, and none of them needs the others to share a server.
 
 ### The discovery, from a real run
 
-`node tools/discovery-log.mjs` starts the desk on one origin and the three peers on another,
-reads the four origins the way a stranger would, asks the pharmacy through its bridge, and
-writes what it saw to `tools/discovery-log.txt`. This is that output, trimmed:
+`node tools/discovery-log.mjs --live` opens the deployed desk, reads the four origins the way a
+stranger would, asks the pharmacy through its own bridge, and writes what it saw to
+`tools/discovery-log.txt`. This is that output, trimmed:
 
 ```text
 origin        .well-known  manifest  CORS  network        front agent    tools  definition sha256
-hearth (desk) 200          200       *     hearth_desk    hearth_desk    1      9c8406305ee7…
+hearth (desk) 200          200       *     hearth_desk    hearth_desk    1      fb63ab6518e1…
 clinic        200          200       *     clinic_desk    clinic_desk    1      0b91b2ac9a54…
 pharmacy      200          200       *     pharmacy_desk  pharmacy_desk  1      2e34274971f7…
 insurer       200          200       *     insurer_desk   insurer_desk   1      3ee159e904fa…
 ```
 
-Every one of those rows is a `GET` on a public path from a different origin, answered with
-`Access-Control-Allow-Origin: *` — the desk and the caller share no code, no cookie and no
-server.
+Each row is a `GET` on a public path; the three institution rows come from a different origin
+than the desk and are answered with `Access-Control-Allow-Origin: *` — the desk and the peer
+share no code, no cookie and no server. The same command with `--local` runs the whole thing on
+two ports of one machine, for when there is no network.
 
 ### The call, as it actually went
 
 ```text
-GET http://127.0.0.1:8181/pharmacy/agent-manifest.json         → 200 · application/json · CORS *
-GET http://127.0.0.1:8181/pharmacy/pharmacy_desk.network.json  → 200 · application/json · CORS *
-GET http://127.0.0.1:8181/pharmacy/bridge/action-bridge.html   → 200 · text/html  (framed on the peer)
+GET https://onnuri-hearth.netlify.app/agent-manifest.json         → 200 · application/json · CORS *
+GET https://onnuri-hearth.netlify.app/pharmacy_desk.network.json  → 200 · application/json · CORS *
+GET https://onnuri-hearth.netlify.app/bridge/action-bridge.html   → 200 · text/html  (framed on the peer)
      the bridge then loads its own runtime modules from its own origin, never from the desk
 
 request  Family approval for the pharmacist's substitution review on prescription RX-88213.
@@ -235,9 +250,9 @@ body     {"needs_escort":true,"allergy_flags":["penicillin"],
           "mobility":"Walker; about 15 m without a rest","prescription":"RX-88213"}
 withheld diagnosis_code, diagnosis_text, resident_registration_number, medication_list,
          home_address, phone, insurance_member_id
-answered pharmacy_desk on http://127.0.0.1:8181
+answered pharmacy_desk on https://onnuri-hearth.netlify.app
 network  sha256 2e34274971f7…cba4ff      answer sha256 1d484001dd47…8d32ca
-         round trip 293 ms from the click to the rendered answer, consent card included
+         round trip 1.9 s from the click to the rendered answer, consent card included
 ```
 
 The four steps in code:
@@ -261,20 +276,20 @@ card naming the site.
 
 The four sites share a repository, not a process. Each has its own network, its own bridge and
 its own allow rules; none of them runs inside another's page, and no request carries a session
-between them. On GitHub Pages they are four folders under one host, which is a hosting
-convenience, so the honest multi-origin version is the default local mode:
+between them. Deployed, they are four origins — the desk on `racoonjoang.github.io`, the clinic,
+the pharmacy and the insurer on their own `*.netlify.app` hosts — so the browser itself enforces
+the boundary: the manifest fetch is cross-origin and fails without CORS, the bridge frame is a
+different origin, and `callerOrigins` is checked by the callee. The log above came from that
+deployment, read from outside.
+
+The GitHub Pages folders are still there, so `…/hearth-agentic-web/clinic/` opens the clinic's
+page as a subpath of one host; that layout is a convenience for reading a single site's files,
+not the demo path — the desk's links and configuration point at the peer hosts.
 
 ```sh
-node tools/set-origin.mjs --local
-node tools/serve.mjs --port 8080    # the desk
-node tools/serve.mjs --port 8081    # the peers, a different origin
-# http://127.0.0.1:8080/?peers=127.0.0.1:8081
+node tools/set-origins.mjs --local-multi   # four ports on this machine, for offline work
+node tools/verify-multi-origin.mjs         # 16/16 across those boundaries
 ```
-
-In that mode the browser itself enforces the boundary: the manifest fetch is cross-origin and
-fails without CORS, the bridge frame is a different origin, and `callerOrigins` is checked by
-the callee. The log above came from that mode. The same check runs on the hosted subpath layout
-too (`tools/verify.mjs` exercises both), and both paths go through the same code.
 
 The private record is demo data held in this page, and the allow rules that decide what leaves
 run in this page's code, because there is no server to run them. That is a prototype's
@@ -282,15 +297,17 @@ boundary, not a deployment's: with a real institution, the same projection belon
 institution's side, and the peak value in this repository is that the rules are one named table
 (`desk/sly.js`) rather than scattered `if`s.
 
-### One origin per institution (branch `multi-origin`)
+### One origin per institution
 
-GitHub Pages can only give the four sites one origin. The branch `multi-origin` adds the
-configuration for a real per-site deployment — each institution on its own host, with the
-desk's consent card naming that host — and `tools/set-origins.mjs` writes it everywhere it is
-needed (the page config, each `.hocon` peer URL, each manifest's `allowed_peers`).
+GitHub Pages can only give the four sites one origin, which is not a deployment an institution
+would accept. So the three institutions live on their own hosts and the desk points at them:
+`desk/sites.js` carries the three origins, and `tools/set-origins.mjs` writes them everywhere
+they are needed (the page config, each `.hocon` peer URL, each manifest's `allowed_peers`). The
+configuration is on `main`, not on a branch: what is on `main` is what is deployed.
 `tools/verify-multi-origin.mjs` runs four servers on four ports, which a browser treats as four
 origins, and checks 16 things across those boundaries, including the clinic's backwards link.
-[`MULTI-ORIGIN.md`](MULTI-ORIGIN.md) has the commands and the exact deploy steps.
+[`MULTI-ORIGIN.md`](MULTI-ORIGIN.md) has the commands, the deploy steps and what a Netlify drop
+needs.
 
 ### Private context (sly_data)
 
@@ -309,8 +326,9 @@ and a unit test fails if any private value appears in it.
 export SKILL_DIR=../agentic-web-ref/skills/agentify-website   # the official skill, cloned
 ./tools/build.sh                       # build + --check all four networks
 node --test "tests/*.test.mjs"         # 20 tests over the desk's decisions
-PORT=8280 node tools/verify.mjs        # 33 browser checks in a real Chromium
-node tools/discovery-log.mjs           # a real discovery + call log, written to tools/discovery-log.txt
+PORT=8280 node tools/verify.mjs        # 34 browser checks in a real Chromium
+node tools/discovery-log.mjs --live    # a real discovery + call log against the deployment
+python3 ../../work_hearth_video/verify-live.py  # the deployment read from outside, as a reviewer would
 ```
 
 Results at the time of writing:
@@ -319,6 +337,9 @@ Results at the time of writing:
 - `node --test` — **20/20 pass**.
 - `tools/verify.mjs` — **34/34 pass**, no console error and no page error on any of the five
   pages; screenshots in `tools/screens/`.
+- `verify-live.py` — **55/55 pass** against the deployment: five pages, the published discovery
+  and network files, and each institution's own host (page, manifest with CORS, network,
+  `.well-known`, bridge).
 
 ### Deterministic rules, proved without a model
 
@@ -367,13 +388,19 @@ Chromium is installed normally, it runs as-is.
   node $SKILL_DIR/scripts/check_partner.mjs http://127.0.0.1:8081/insurer/insurer_desk --origin http://127.0.0.1:8080
   ```
 
-## Deploying (GitHub Pages)
+## Deploying (GitHub Pages + three Netlify sites)
 
-Deployed at **https://racoonjoang.github.io/hearth-agentic-web/** — branch `main`, folder `/`.
-To repeat it elsewhere:
+Deployed: the desk at **https://racoonjoang.github.io/hearth-agentic-web/** (branch `main`,
+folder `/`), and the three institutions as three separate Netlify sites, each its own origin.
+To repeat the whole deployment elsewhere:
 
 ```sh
-node tools/set-origin.mjs https://<user>.github.io/<repo>   # rewrites the peer URLs, rebuilds
+node tools/set-origins.mjs \
+  --desk https://racoonjoang.github.io/hearth-agentic-web/ \
+  --clinic https://hanbit-hearth.netlify.app/ \
+  --pharmacy https://onnuri-hearth.netlify.app/ \
+  --insurer https://saevit-hearth.netlify.app/ \
+  --stage dist/multi-origin
 git init && git add -A && git commit -m "Hearth: three-card care desk"
 git remote add origin https://github.com/<user>/<repo>.git && git push -u origin main
 # Settings → Pages → Deploy from a branch → main / root
@@ -381,15 +408,17 @@ git remote add origin https://github.com/<user>/<repo>.git && git push -u origin
 
 - GitHub Pages sends `Access-Control-Allow-Origin: *`, so a peer's manifest, network and bridge
   are readable from the desk, and `bridge/` is framable. Nothing else is needed.
-- Hosted on GitHub Pages alone, the four sites are subpaths of one origin, so the **runtime**
-  skips its consent card for a same-origin peer; the desk's **own** consent card always appears,
-  and the desk never contacts anything without it.
-- **Deployed, the three institutions have their own hosts**, so the runtime's card appears too:
-  the clinic at https://hanbit-hearth.netlify.app/, the pharmacy at
-  https://onnuri-hearth.netlify.app/, the insurer at https://saevit-hearth.netlify.app/, each a
-  separate Netlify site with the desk still on GitHub Pages. `desk/sites.js` carries those three
-  origins, and `node tools/set-origins.mjs --github` puts the repository back to the subpath
-  layout if you want the single-origin version.
+- The three institution folders are dropped on Netlify as separate sites (*Add new site →
+  Deploy manually*), then made public. [`MULTI-ORIGIN.md`](MULTI-ORIGIN.md) has the steps,
+  including the `_redirects` file that keeps `.well-known/` served on Netlify, and what to do
+  after a re-drop.
+- With the desk and the three peers on their own hosts, the **runtime**'s consent card appears
+  as well as the desk's own, because every call crosses an origin. On the GitHub Pages folder
+  layout (`--github`) the runtime skips its card for a same-origin peer. The desk's **own**
+  consent card appears in both layouts, and the desk never contacts anything without it.
+- Editing the desk (`index.html`, `desk/`, `README.md` …) needs only a push to `main`. Editing
+  `clinic/`, `pharmacy/` or `insurer/` also needs those three folders re-staged and re-dropped on
+  Netlify, because Pages and Netlify serve separate copies.
 - Set a restrictive CSP later if wanted; the runtime works with Trusted Types. Run
   `verify.mjs` again after the first deploy.
 - Keep the site up until **18 January 2027, 17:00 PT** (the challenge's grading window).
@@ -421,8 +450,8 @@ or Cloudflare Pages, use the header snippet in the skill's `references/bundle_an
   records. Nothing here measures a real caregiver's week yet — a pilot would measure time from
   alert to decision, claim deadlines met or missed, duplicate calls per week, and whether the
   caregiver can say what happens if she skips a card.
-- **`?peers=` is a demo switch.** On the hosted subpath layout, peers are same-origin; the
-  switch reproduces the multi-origin reality locally.
+- **`?peers=` is a switch, not part of the demo.** The live desk points at the three peer hosts
+  by configuration; `?peers=` only redirects it somewhere else.
 
 ## Credits
 

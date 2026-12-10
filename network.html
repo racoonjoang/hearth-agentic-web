@@ -92,7 +92,9 @@
       <p class="legend">
         Network URL = the folder that holds <code>agent-manifest.json</code>, then the network name.
         A caller resolves the manifest, picks the entry whose name matches exactly, fetches the
-        network definition, validates it, and then runs it in its own browser.
+        network definition, validates it, and then runs it in its own browser. Four institutions
+        sent alerts; Mirae Home Care (11 of them) publishes no site at all — it is a local data
+        feed simulated inside the desk, so it is never called over the web and is not a row here.
       </p>
 
       <section aria-labelledby="call-h">
@@ -147,37 +149,37 @@
           </div>
         </div>
 
-        <p class="legend">Captured by <code>node tools/discovery-log.mjs</code> against the two-origin local setup and written to <code>tools/discovery-log.txt</code>:</p>
+        <p class="legend">Captured by <code>node tools/discovery-log.mjs --live</code> against the deployed origins — the desk on <code>racoonjoang.github.io</code> and the three institutions on their own <code>*.netlify.app</code> hosts — and written to <code>tools/discovery-log.txt</code>:</p>
         <pre class="log">origin        .well-known  manifest  CORS  network        front agent    tools  definition sha256
-hearth (desk) 200          200       *     hearth_desk    hearth_desk    1      9c8406305ee7…
+hearth (desk) 200          200       *     hearth_desk    hearth_desk    1      fb63ab6518e1…
 clinic        200          200       *     clinic_desk    clinic_desk    1      0b91b2ac9a54…
 pharmacy      200          200       *     pharmacy_desk  pharmacy_desk  1      2e34274971f7…
 insurer       200          200       *     insurer_desk   insurer_desk   1      3ee159e904fa…</pre>
         <p class="legend">
-          Four different origins, four public paths, <code>Access-Control-Allow-Origin: *</code>
-          on the machine-readable files. No registry, no account, no shared server.
+          Four origins, four public paths, <code>Access-Control-Allow-Origin: *</code> on the
+          machine-readable files. No registry, no account, no shared server.
         </p>
 
         <h3>One call, as it went</h3>
-        <pre class="log">GET http://127.0.0.1:8181/pharmacy/agent-manifest.json         → 200 · application/json · CORS *
-GET http://127.0.0.1:8181/pharmacy/pharmacy_desk.network.json  → 200 · application/json · CORS *
-GET http://127.0.0.1:8181/pharmacy/bridge/action-bridge.html   → 200 · text/html  (framed on the peer)
+        <pre class="log">GET https://onnuri-hearth.netlify.app/agent-manifest.json         → 200 · application/json · CORS *
+GET https://onnuri-hearth.netlify.app/pharmacy_desk.network.json  → 200 · application/json · CORS *
+GET https://onnuri-hearth.netlify.app/bridge/action-bridge.html   → 200 · text/html  (framed on the peer)
 
 request  Family approval for the pharmacist's substitution review on prescription RX-88213. …
 body     {"needs_escort":true,"allergy_flags":["penicillin"],
           "mobility":"Walker; about 15 m without a rest","prescription":"RX-88213"}
 withheld diagnosis_code, diagnosis_text, resident_registration_number, medication_list,
          home_address, phone, insurance_member_id
-answered pharmacy_desk on http://127.0.0.1:8181
+answered pharmacy_desk on https://onnuri-hearth.netlify.app
 network  sha256 2e34274971f7…cba4ff      answer sha256 1d484001dd47…8d32ca</pre>
         <p class="legend">
-          That trace was captured on one machine, against the two-origin local setup, and is kept
-          in <code>tools/discovery-log.txt</code> so the same code path can be retried offline.
-          The live deployment goes further: the clinic, the pharmacy and the insurer each answer
-          from their own host (<code>hanbit-hearth.netlify.app</code>,
-          <code>onnuri-hearth.netlify.app</code>, <code>saevit-hearth.netlify.app</code>), so the
-          browser — not a flag in this repository — enforces the boundary behind the desk's
-          consent card.
+          That trace was taken from the deployed site, read from outside, and is kept in
+          <code>tools/discovery-log.txt</code> so the same code path can be retried offline
+          (<code>node tools/discovery-log.mjs --local</code>). In the deployment the clinic, the
+          pharmacy and the insurer each answer from their own host
+          (<code>hanbit-hearth.netlify.app</code>, <code>onnuri-hearth.netlify.app</code>,
+          <code>saevit-hearth.netlify.app</code>), so the browser — not a flag in this repository
+          — enforces the boundary behind the desk's consent card.
         </p>
       </section>
 

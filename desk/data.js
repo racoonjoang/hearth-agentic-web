@@ -27,7 +27,9 @@ export const SOURCES = {
   },
   insurer: {
     id: "insurer",
-    name: "Saevit Long-term Care Insurance",
+    // One spelling everywhere, in code, pages and documents: Saevit Long-term Care
+    // (Korean: 새빛장기요양), the name the domain saevit-hearth.netlify.app carries.
+    name: "Saevit Long-term Care",
     short: "Saevit LTC",
     role: "Long-term care benefit plan",
     site: "insurer/",
@@ -35,9 +37,12 @@ export const SOURCES = {
   },
   care_agency: {
     id: "care_agency",
+    // No site and no network on purpose: Mirae Home Care is a local data feed
+    // simulated inside this desk, not a published origin, so the desk never asks
+    // it over the network. Its 11 alerts arrive like the others.
     name: "Mirae Home Care",
     short: "Mirae Care",
-    role: "Visiting care agency",
+    role: "Visiting care agency (local feed)",
     site: null,
     network: null,
   },

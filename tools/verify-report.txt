@@ -16,11 +16,11 @@ PASS  no error recorded at load
 PASS  the consent card names the site and origin
 PASS  the consent card shows the request
 PASS  the consent card lists what leaves
-PASS  the pharmacy answered from its own bridge —  Onnuri Pharmacy answered · 10 Dec, 05:46 KST PrescriptionRX-88213Review statusFlagged by the pharmacist · waiting for t
+PASS  the pharmacy answered from its own bridge —  Onnuri Pharmacy answered · 10 Dec, 11:18 KST PrescriptionRX-88213Review statusFlagged by the pharmacist · waiting for t
 PASS  the answer names the network it came from
 PASS  approving without the insurer's answer is refused with a reason — The claim amount comes from Saevit's own record, not from this page. Ask Saevit first, then approve with its answer attached.
 PASS  the approve dialog repeats the cost and the undo window
-PASS  the approval writes a hash receipt —  Approved · 10 Dec, 05:46 KST receipt b200-dd9c-89f2 · d43eee966761f145e264… Rec
+PASS  the approval writes a hash receipt —  Approved · 10 Dec, 11:18 KST receipt 8fdd-d1e5-21dc · a1263b53b40c47a5e3ba… Rec
 PASS  the receipt offers undo inside 24 hours
 PASS  approving the escort without the ward's answer is refused — The ward may have changed the slot. Ask Hanbit Clinic first, so the confirmation names a slot that still exists.
 PASS  undo writes a second, reversal receipt — 2 → 3
@@ -39,6 +39,6 @@ PASS  the mobile layout does not scroll sideways — 0px
 PASS  the clinic page calls the family's desk and gets an answer —  The family's desk answered Escort confirmedNot yet Cards open3 of 3 As of9 Dec 2026, 15:20 KST Public card states only.
 PASS  the pharmacy page renders its record — 13 rows
 PASS  the insurer page renders its record — 10 rows
-PASS  same-origin subpaths work too (the hosted layout) —  Onnuri Pharmacy answered · 10 Dec, 05:46 KST PrescriptionRX-88213Review statusFlagged by the pharma
+PASS  same-origin subpaths work too (the hosted layout) —  Onnuri Pharmacy answered · 10 Dec, 11:18 KST PrescriptionRX-88213Review statusFlagged by the pharma
 PASS  the clinic page finds the desk without the ?hearth switch
 PASS  no console error and no page error anywhere

@@ -1,6 +1,6 @@
 // Point each of the four Hearth sites at its own host, then rebuild.
 //
-//   node tools/set-origins.mjs --github          # the checked-in layout: one origin, subpaths
+//   node tools/set-origins.mjs --github          # the folder layout on GitHub Pages: one origin, subpaths
 //   node tools/set-origins.mjs --local-multi     # four origins on this machine, one port each
 //   node tools/set-origins.mjs --desk URL --clinic URL --pharmacy URL --insurer URL
 //   node tools/set-origins.mjs --stage dist/multi-origin   # (after any of the above) write
@@ -114,9 +114,9 @@ await setAllowedPeers("clinic/agent-manifest.json", [new URL(layout.desk).origin
 // --- 3. the two page-level config modules -------------------------------------------
 const peerModule = `// Where each peer site lives, written by tools/set-origins.mjs.
 //
-// "" means the peer is a folder on this page's own origin: the hosted subpath layout
-// (racoonjoang.github.io/hearth-agentic-web/clinic/) that the repository ships, where the
-// browser treats all four sites as one origin.
+// "" means the peer is a folder on this page's own origin: the folder layout
+// (racoonjoang.github.io/hearth-agentic-web/clinic/), where the browser treats all four sites
+// as one origin. The deployed configuration is the three hosts below instead.
 //
 // A full origin with a trailing slash means that institution is served from its own host, so
 // the manifest fetch, the framed bridge and the caller check run across a real origin

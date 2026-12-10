@@ -30,12 +30,13 @@ costs now and what is at stake, what happens if it is skipped, and whether it ca
 **4 agent networks are published, not one.** `hearth_desk` is the desk; `clinic_desk`,
 `pharmacy_desk` and `insurer_desk` are four separately built sites, each publishing its own
 manifest, resolved network, action bridge and browser runtime, and sharing no application code.
-Each exposes exactly one read action and no write. Whether the browser treats them as separate
-origins depends on where they are served: the live GitHub Pages copy serves them as subpaths of
-one origin, which is a hosting convenience, and the default local run serves the peers on a
-second port so CORS, the cross-origin frame and the caller-origin check all execute for real.
-The discovery log below was captured in that two-origin run. Discovery needs one known thing —
-the other site's URL:
+Each exposes exactly one read action and no write. Deployed, they are **four origins**: the desk
+on GitHub Pages and the clinic, pharmacy and insurer on three separate `*.netlify.app` hosts, so
+the CORS request, the cross-origin frame and the caller-origin check all execute for real on the
+live site. (The fourth institution, Mirae Home Care, sends 11 of the 41 alerts as a local data
+feed simulated inside the desk; it publishes no site and no network, and the desk never asks it
+over the web.) The discovery log below was captured against that deployment. Discovery needs
+one known thing — the other site's URL:
 
 ```text
 hearth_desk → GET /pharmacy/agent-manifest.json          (network name matched exactly)
@@ -45,24 +46,25 @@ hearth_desk → GET /pharmacy/agent-manifest.json          (network name matched
 /clinic/    → GET /hearth_desk/...  get_desk_summary      (the link runs backwards too)
 ```
 
-A real run — `node tools/discovery-log.mjs`, two origins, no fixtures — produced:
+A real run — `node tools/discovery-log.mjs --live`, the four deployed origins, no fixtures —
+produced:
 
 ```text
 origin        .well-known  manifest  CORS  network        front agent    tools  definition sha256
-hearth (desk) 200          200       *     hearth_desk    hearth_desk    1      9c8406305ee7…
+hearth (desk) 200          200       *     hearth_desk    hearth_desk    1      fb63ab6518e1…
 clinic        200          200       *     clinic_desk    clinic_desk    1      0b91b2ac9a54…
 pharmacy      200          200       *     pharmacy_desk  pharmacy_desk  1      2e34274971f7…
 insurer       200          200       *     insurer_desk   insurer_desk   1      3ee159e904fa…
 
-GET …/pharmacy/agent-manifest.json        → 200 · application/json · CORS *
-GET …/pharmacy/pharmacy_desk.network.json → 200 · application/json · CORS *
-GET …/pharmacy/bridge/action-bridge.html  → 200 · text/html  (framed on the peer)
+GET https://onnuri-hearth.netlify.app/agent-manifest.json        → 200 · application/json · CORS *
+GET https://onnuri-hearth.netlify.app/pharmacy_desk.network.json → 200 · application/json · CORS *
+GET https://onnuri-hearth.netlify.app/bridge/action-bridge.html  → 200 · text/html  (framed on the peer)
 
 body sent  {"needs_escort":true,"allergy_flags":["penicillin"],
             "mobility":"Walker; about 15 m without a rest","prescription":"RX-88213"}
 withheld   diagnosis_code, diagnosis_text, resident_registration_number, medication_list,
            home_address, phone, insurance_member_id
-answered   pharmacy_desk on its own origin · network sha256 2e34274971f7… · answer sha256 1d484001dd47…
+answered   pharmacy_desk on https://onnuri-hearth.netlify.app · network sha256 2e34274971f7… · answer sha256 1d484001dd47…
 ```
 
 This follows the Worldwide Agentic Web MVP 0.3 profile shipped with the challenge — the
@@ -87,8 +89,8 @@ reads the same log 41 ways, one clock reading per alert's arrival time. At every
 alerts are accounted for exactly once (3 cards + 38 explained folds); every high-safety alert is
 card 1 or a repeat folded into it — **164 checks, 0 safety alerts missed**; the budget never
 exceeds three non-safety cards and safety never spends it; and the compiled day is byte-identical
-even with a model key saved. **20/20 unit tests, 34/34 browser checks, `build_network.mjs
---check` OK on all four networks.**
+even with a model key saved. **20/20 unit tests, 34/34 browser checks, 55/55 checks against the live deployment,
+`build_network.mjs --check` OK on all four networks.**
 
 Trust boundary: a consent card names the destination origin, the purpose, the exact request and
 the exact JSON body before any contact; an unvalidated or unfetchable peer fails closed and says
@@ -143,12 +145,16 @@ medication review and a benefit claim, the three things on the demo's cards, are
 of that routine, each billed and notified in that institution's own format.
 
 **Scale, stated as scale.** At the end of 2025 the scheme recognised **1,235,045 people** (up
-6.0% in a year) and paid **17.68 trillion won** in benefits, up 9.3% — 1,207,651 people used a
-benefit, 1.54 million won per person per month. At the Bank of Korea's rate of **₩1,320 per
-US$1 on 9 December 2026**, that is about **US$13.4 billion** a year and **US$1,170** per person
-per month: the size of the problem, not a result of this prototype. The **41 → 3** on the first
-screen is one **synthetic demo day**, invented records through the real engine. The two numbers
-answer different questions and are never added together.
+6.0% in a year) and paid **₩17.68 trillion** in benefits, up 9.3%. Of those, **1,207,651 people
+actually used a benefit**, and the yearbook's figure is **₩1,542,800 per benefit user per
+month**. That denominator is benefit users, not all recognised people: dividing the annual total
+by all 1,235,045 instead gives about **₩1.19 million** per person per month. At the rate used
+throughout this repository, **₩1,320 per US$1** — the Seoul market closed at ₩1,319.9 on
+9 December 2026 and the Bank of Korea's base rate was ₩1,316.80 — that is about
+**US$13.4 billion** a year, **US$1,169** per benefit user per month, or **US$904** on the
+all-recipients basis. It is the size of the problem, not a result of this prototype. The
+**41 → 3** on the first screen is one **synthetic demo day**, invented records through the real
+engine. The two numbers answer different questions and are never added together.
 
 The coordination of that care falls on one adult child per family: hospital, pharmacy, care
 agency and insurer each with their own rules, forms and deadlines, arriving as messages and phone
@@ -180,8 +186,9 @@ liability, not a help.
 
 ### Current scope and next steps
 
-**What runs today.** One static site, four published networks, 41 synthetic alerts and three
-cards, a real cross-site read through the peer's own bridge, hash receipts and a 24-hour undo.
+**What runs today.** Four static sites on four origins, four published networks, 41 synthetic
+alerts and three cards, a real cross-site read through the peer's own bridge, hash receipts and a
+24-hour undo.
 Approvals are recorded in the browser and labelled as such, every institution's writes
 (dispensing, filing, booking) stay with that institution, and the demo clock is frozen at
 9 December 2026 so every reviewer reads the same day. The private record is synthetic and lives
@@ -210,13 +217,17 @@ not depend on these three institutions.
 
 The discovery diagram is drawn twice: in the repository README (Mermaid) and on
 https://racoonjoang.github.io/hearth-agentic-web/network.html, which also carries the real
-call log.
+call log. All six files were re-captured on 10 December 2026 from the live pages — the desk on
+`racoonjoang.github.io`, the clinic on `hanbit-hearth.netlify.app` — so the `Demo day: 2026-12-09
+(fixed)` badge and the peer origin named on the consent card are the deployed ones.
 
 ### Links
 
 - Live: https://racoonjoang.github.io/hearth-agentic-web/
 - Repository: https://github.com/racoonjoang/hearth-agentic-web
 - Network and conformance page for reviewers: https://racoonjoang.github.io/hearth-agentic-web/network.html
+- The three institutions on their own origins: https://hanbit-hearth.netlify.app/ ·
+  https://onnuri-hearth.netlify.app/ · https://saevit-hearth.netlify.app/
 - Video: `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles, the author's own voice) —
   the first screen in it is the current one, with the 41 → 3 strip, the reviewer's path and the
   demo-day badge

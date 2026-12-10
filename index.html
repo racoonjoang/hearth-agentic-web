@@ -197,7 +197,7 @@
         <h2 id="about-heading">How this desk works</h2>
         <div class="about-grid">
           <div>
-            <h3>The four sites</h3>
+            <h3>Four institutions, three published sites</h3>
             <ul class="links">
               <li><a href="clinic/">Hanbit Care Hospital</a> · <code>clinic_desk</code></li>
               <li><a href="pharmacy/">Onnuri Pharmacy</a> · <code>pharmacy_desk</code></li>
@@ -208,6 +208,11 @@
               Each site publishes an <code>agent-manifest.json</code>, a resolved network, a shared-read bridge and a
               runtime. Hearth asks a peer by loading the peer's bridge and running the peer's own read on the peer's
               origin — never a copy of its code here.
+            </p>
+            <p class="small">
+              The fourth institution, Mirae Home Care, publishes no site and no network: its 11 alerts are a local data
+              feed simulated inside this desk, so it is never asked over the network. Four institutions sent alerts;
+              three of them are origins the desk can call.
             </p>
           </div>
           <div>

@@ -219,7 +219,7 @@ try {
 
   await context.close();
 
-  // --- the hosted layout: all four sites as subpaths of one origin --------------------
+  // --- the checked-in configuration: the desk names each peer's own host -----------------
   const hosted = await openPage({ width: 1440, height: 1000 });
   await hosted.page.goto(`${BASE}/`, { waitUntil: "networkidle" });
   await hosted.page.click('[data-ask="card-1"]');
@@ -227,7 +227,7 @@ try {
   await hosted.page.click('#consent-body button[value="allow"]');
   await hosted.page.waitForSelector('[data-card="card-1"] .peer-answer:not(.peer-error)', { timeout: 20000 });
   const sameOriginAnswer = (await hosted.page.textContent('[data-card="card-1"] .peer-answer')).replace(/\s+/g, " ");
-  check("same-origin subpaths work too (the hosted layout)", sameOriginAnswer.includes("Review status"), sameOriginAnswer.slice(0, 100));
+  check("the desk as checked in asks the peer on its own host", sameOriginAnswer.includes("Review status"), sameOriginAnswer.slice(0, 100));
 
   const hostedClinic = await openPage({ width: 1280, height: 900 });
   await hostedClinic.page.goto(`${BASE}/clinic/`, { waitUntil: "networkidle" });

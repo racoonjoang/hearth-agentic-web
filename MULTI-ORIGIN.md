@@ -5,8 +5,8 @@ one origin: `racoonjoang.github.io`. "Each on its own origin" means three more h
 browser — not a flag in this repository — enforces the boundary between the family's desk and
 each institution.
 
-This branch (`multi-origin`) contains everything needed for that, tested locally with four
-servers on four ports, which are four origins to a browser — and now deployed that way:
+This configuration is on `main`, and `main` is what is deployed: it was tested locally with four
+servers on four ports, which are four origins to a browser, and then deployed that way.
 
 | Site | Live address |
 | --- | --- |
@@ -41,9 +41,8 @@ GitHub Pages.
 | `desk/peer-links.js` | points the desk's own "four sites" links at a peer's own host when it has one |
 | `tools/verify-multi-origin.mjs` | four servers, one per site, and 16 browser checks across the boundaries |
 
-Nothing changes for the shipped layout: with `--github` the two config modules hold `""`, the
-page resolves peers exactly as before, `tools/verify.mjs` still passes 34/34 and the live site
-is untouched.
+Nothing is lost for the folder layout: with `--github` the two config modules hold `""`, the page
+resolves peers exactly as before, and `tools/verify.mjs` still passes 34/34 there.
 
 ## Run it on this machine (four origins, four ports)
 
@@ -100,7 +99,7 @@ origins.
 4. **Check it from outside**, exactly as a reviewer would:
 
    ```sh
-   python3 work_hearth_video/verify-live.py                       # the desk on Pages, still 39/39
+   python3 work_hearth_video/verify-live.py                       # the desk on Pages + three Netlify origins, 55/55
    curl -sI https://hanbit-hearth.netlify.app/agent-manifest.json | grep -i access-control
    ```
 
@@ -110,8 +109,9 @@ origins.
    its deploy can hit the bridge handshake's 10-second limit while the CDN warms the frame, and
    *Ask again* then answers (observed once, on the clinic, at 06:23 KST on 10 December 2026).
 
-5. **Commit the result** on this branch, then merge into `main` only after `verify-live.py`
-   passes against the new origins.
+5. **Commit the result** — on `main`, which is the deployed branch, once `verify-live.py` passes
+   against the new origins. (Careful: a new origin URL has to be written into the desk too, or the
+   consent card names the old host.)
 
 ## How the host account was obtained
 
