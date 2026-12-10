@@ -215,6 +215,9 @@ not depend on these three institutions.
 5. `clinic-handoff.png` — the hospital's page reading the family's desk (the link backwards).
 6. `mobile-top.png` — the same desk at 390 px, with no sideways scroll.
 
+The form asks for one screenshot as a required file and allows more in the image gallery; the
+gallery gets all six, and `first-screen-41-to-3.png` is the one for the required field.
+
 The discovery diagram is drawn twice: in the repository README (Mermaid) and on
 https://racoonjoang.github.io/hearth-agentic-web/network.html, which also carries the real
 call log. All six files were re-captured on 10 December 2026 from the live pages — the desk on
@@ -228,9 +231,10 @@ call log. All six files were re-captured on 10 December 2026 from the live pages
 - Network and conformance page for reviewers: https://racoonjoang.github.io/hearth-agentic-web/network.html
 - The three institutions on their own origins: https://hanbit-hearth.netlify.app/ ·
   https://onnuri-hearth.netlify.app/ · https://saevit-hearth.netlify.app/
-- Video: `hearth-demo-final.mp4` (1:52, 1920×1080, English subtitles, the author's own voice) —
-  the first screen in it is the current one, with the 41 → 3 strip, the reviewer's path and the
-  demo-day badge
+- Video: uploaded to a public YouTube URL for the submission form, which takes a link and no
+  file; the file itself is `hearth-demo-final.mp4` in the repository (1:52, 1920×1080, English
+  subtitles, the author's own voice). The first screen in it is the current one, with the 41 → 3
+  strip, the reviewer's path and the demo-day badge
 - Discovery log: `tools/discovery-log.txt` (regenerate with `node tools/discovery-log.mjs`)
 - Screenshots: `tools/screens/` — the six files listed above
 
